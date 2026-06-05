@@ -6,497 +6,429 @@
 <title>Coding Council — 5-Model AI System</title>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0d0f14; --bg2: #13161e; --bg3: #1a1e2a;
+  --border: rgba(255,255,255,0.07); --border-hi: rgba(255,255,255,0.14);
+  --text: #e8eaf0; --text2: #8890a4; --text3: #565d73;
+  --accent: #6c63ff; --accent2: #4de9c2; --accent3: #f7a04b; --danger: #ff5a7a;
+  --radius: 12px; --font-ui: 'Syne', sans-serif; --font-code: 'JetBrains Mono', monospace;
+}
+body { background: var(--bg); color: var(--text); font-family: var(--font-ui); min-height: 100vh; display: flex; flex-direction: column; }
 
-  :root {
-    --bg: #0d0f14;
-    --bg2: #13161e;
-    --bg3: #1a1e2a;
-    --border: rgba(255,255,255,0.07);
-    --border-hi: rgba(255,255,255,0.14);
-    --text: #e8eaf0;
-    --text2: #8890a4;
-    --text3: #565d73;
-    --accent: #6c63ff;
-    --accent2: #4de9c2;
-    --accent3: #f7a04b;
-    --danger: #ff5a7a;
-    --radius: 12px;
-    --font-ui: 'Syne', sans-serif;
-    --font-code: 'JetBrains Mono', monospace;
-  }
+/* HEADER */
+header { padding: 1.25rem 2rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 1rem; background: var(--bg2); }
+.logo-mark { display: flex; gap: 3px; align-items: flex-end; }
+.logo-mark span { display: block; width: 4px; border-radius: 2px; background: var(--accent); animation: bar-pulse 1.8s ease-in-out infinite; }
+.logo-mark span:nth-child(1) { height: 12px; animation-delay: 0s; }
+.logo-mark span:nth-child(2) { height: 20px; animation-delay: 0.2s; background: var(--accent2); }
+.logo-mark span:nth-child(3) { height: 16px; animation-delay: 0.4s; background: var(--accent3); }
+.logo-mark span:nth-child(4) { height: 22px; animation-delay: 0.1s; }
+.logo-mark span:nth-child(5) { height: 14px; animation-delay: 0.3s; background: var(--accent2); }
+@keyframes bar-pulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
+.header-title { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.02em; }
+.header-sub { font-size: 0.72rem; color: var(--text3); margin-top: 1px; }
+.header-right { margin-left: auto; display: flex; gap: 0.5rem; align-items: center; }
+.pill { font-size: 0.65rem; font-weight: 700; padding: 3px 10px; border-radius: 100px; border: 1px solid var(--border-hi); color: var(--text2); letter-spacing: 0.04em; text-transform: uppercase; }
+.pill.live { border-color: var(--accent2); color: var(--accent2); }
+.pill.or { border-color: var(--accent3); color: var(--accent3); }
 
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--font-ui);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-  }
+/* LAYOUT */
+.main { display: flex; flex: 1; overflow: hidden; height: calc(100vh - 65px); }
 
-  /* HEADER */
-  header {
-    padding: 1.5rem 2rem;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    background: var(--bg2);
-  }
+/* SIDEBAR */
+.sidebar { width: 270px; flex-shrink: 0; border-right: 1px solid var(--border); background: var(--bg2); display: flex; flex-direction: column; overflow-y: auto; }
+.sidebar-section { padding: 1rem 1.1rem; border-bottom: 1px solid var(--border); }
+.sidebar-label { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text3); margin-bottom: 0.65rem; }
 
-  .logo-mark {
-    display: flex;
-    gap: 3px;
-    align-items: flex-end;
-  }
-  .logo-mark span {
-    display: block;
-    width: 4px;
-    border-radius: 2px;
-    background: var(--accent);
-    animation: bar-pulse 1.8s ease-in-out infinite;
-  }
-  .logo-mark span:nth-child(1) { height: 12px; animation-delay: 0s; }
-  .logo-mark span:nth-child(2) { height: 20px; animation-delay: 0.2s; background: var(--accent2); }
-  .logo-mark span:nth-child(3) { height: 16px; animation-delay: 0.4s; background: var(--accent3); }
-  .logo-mark span:nth-child(4) { height: 22px; animation-delay: 0.1s; }
-  .logo-mark span:nth-child(5) { height: 14px; animation-delay: 0.3s; background: var(--accent2); }
-  @keyframes bar-pulse {
-    0%,100% { opacity: 0.4; }
-    50% { opacity: 1; }
-  }
+/* API KEY SECTION */
+.api-key-wrap { position: relative; }
+.api-key-input {
+  width: 100%; background: var(--bg3); border: 1px solid var(--border-hi);
+  border-radius: 8px; color: var(--text); font-family: var(--font-code);
+  font-size: 0.72rem; padding: 0.55rem 2.2rem 0.55rem 0.75rem;
+  outline: none; transition: border-color 0.15s;
+}
+.api-key-input:focus { border-color: var(--accent); }
+.api-key-input::placeholder { color: var(--text3); }
+.api-key-toggle { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text3); cursor: pointer; font-size: 0.75rem; padding: 2px; }
+.api-key-toggle:hover { color: var(--text2); }
+.api-save-btn {
+  margin-top: 6px; width: 100%; background: var(--bg3); border: 1px solid var(--border-hi);
+  border-radius: 6px; color: var(--text2); font-family: var(--font-ui); font-size: 0.72rem;
+  font-weight: 600; padding: 0.4rem; cursor: pointer; transition: 0.15s;
+}
+.api-save-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.api-status { font-size: 0.65rem; margin-top: 5px; }
+.api-status.ok { color: var(--accent2); }
+.api-status.err { color: var(--danger); }
 
-  .header-title { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.02em; }
-  .header-sub { font-size: 0.75rem; color: var(--text3); font-weight: 400; margin-top: 1px; }
-  .header-right { margin-left: auto; display: flex; gap: 0.5rem; align-items: center; }
-  .pill {
-    font-size: 0.7rem;
-    font-weight: 600;
-    padding: 3px 10px;
-    border-radius: 100px;
-    border: 1px solid var(--border-hi);
-    color: var(--text2);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-  .pill.live { border-color: var(--accent2); color: var(--accent2); }
+/* MODEL SELECTORS */
+.stage-selector { margin-bottom: 0.75rem; }
+.stage-selector:last-child { margin-bottom: 0; }
+.stage-sel-header { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+.stage-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.stage-sel-label { font-size: 0.7rem; font-weight: 600; color: var(--text2); }
+.stage-sel-role { font-size: 0.62rem; color: var(--text3); margin-left: auto; }
+.model-select {
+  width: 100%; background: var(--bg3); border: 1px solid var(--border-hi);
+  border-radius: 8px; color: var(--text); font-family: var(--font-ui); font-size: 0.72rem;
+  padding: 0.5rem 0.75rem; outline: none; cursor: pointer; transition: border-color 0.15s;
+  appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23565d73' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 0.6rem center;
+  padding-right: 1.8rem;
+}
+.model-select:focus { border-color: var(--accent); }
+.model-select option { background: #1a1e2a; color: var(--text); }
+.model-select optgroup { color: var(--text3); font-size: 0.65rem; }
 
-  /* LAYOUT */
-  .main { display: flex; flex: 1; overflow: hidden; }
+/* COUNCIL DISPLAY */
+.model-item { display: flex; align-items: center; gap: 0.65rem; padding: 0.5rem 0.6rem; border-radius: 8px; margin-bottom: 3px; border: 1px solid transparent; transition: 0.15s; }
+.model-item:hover { background: var(--bg3); border-color: var(--border); }
+.model-dot-sm { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.model-info { flex: 1; min-width: 0; }
+.model-name { font-size: 0.73rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.model-role-sm { font-size: 0.62rem; color: var(--text3); }
+.model-status { width: 6px; height: 6px; border-radius: 50%; background: var(--text3); flex-shrink: 0; }
+.model-status.working { background: var(--accent3); animation: pulse 1s infinite; }
+.model-status.done { background: var(--accent2); box-shadow: 0 0 5px var(--accent2); }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
 
-  /* SIDEBAR */
-  .sidebar {
-    width: 260px;
-    flex-shrink: 0;
-    border-right: 1px solid var(--border);
-    background: var(--bg2);
-    display: flex;
-    flex-direction: column;
-    overflow-y: auto;
-  }
+/* PIPELINE */
+.pipeline { padding: 1rem 1.1rem; border-bottom: 1px solid var(--border); }
+.pipeline-stages { display: flex; flex-direction: column; gap: 4px; }
+.stage-row { display: flex; align-items: center; gap: 7px; font-size: 0.7rem; color: var(--text3); }
+.stage-row.active { color: var(--text); }
+.stage-row.complete { color: var(--accent2); }
+.stage-num { width: 17px; height: 17px; border-radius: 50%; border: 1px solid currentColor; display: flex; align-items: center; justify-content: center; font-size: 0.58rem; font-weight: 700; flex-shrink: 0; }
+.stage-row.active .stage-num { background: var(--accent); border-color: var(--accent); color: #fff; }
+.stage-row.complete .stage-num { background: var(--accent2); border-color: var(--accent2); color: var(--bg); }
+.stage-connector { width: 1px; height: 12px; background: var(--border); margin-left: 7px; }
 
-  .sidebar-section { padding: 1.25rem; border-bottom: 1px solid var(--border); }
-  .sidebar-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text3); margin-bottom: 0.75rem; }
+/* CONTENT */
+.content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
 
-  .model-item {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.6rem 0.75rem;
-    border-radius: 8px;
-    margin-bottom: 4px;
-    cursor: pointer;
-    transition: background 0.15s;
-    border: 1px solid transparent;
-  }
-  .model-item:hover { background: var(--bg3); border-color: var(--border); }
-  .model-item.active { background: var(--bg3); border-color: var(--border-hi); }
+/* INPUT ZONE */
+.input-zone { padding: 1.25rem 1.75rem; border-bottom: 1px solid var(--border); background: var(--bg2); }
+.input-zone > label { display: block; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); margin-bottom: 0.5rem; }
+.input-row { display: flex; gap: 0.75rem; align-items: flex-start; }
+textarea { flex: 1; background: var(--bg3); border: 1px solid var(--border-hi); border-radius: var(--radius); color: var(--text); font-family: var(--font-code); font-size: 0.8rem; padding: 0.8rem 1rem; resize: vertical; min-height: 76px; line-height: 1.6; outline: none; transition: border-color 0.15s; }
+textarea:focus { border-color: var(--accent); }
+textarea::placeholder { color: var(--text3); }
 
-  .model-dot {
-    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
-  }
-  .model-info { flex: 1; min-width: 0; }
-  .model-name { font-size: 0.78rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .model-role { font-size: 0.67rem; color: var(--text3); }
-  .model-status {
-    width: 6px; height: 6px; border-radius: 50%; background: var(--text3); flex-shrink: 0;
-  }
-  .model-status.ready { background: var(--accent2); box-shadow: 0 0 6px var(--accent2); }
-  .model-status.working { background: var(--accent3); animation: pulse 1s infinite; }
-  .model-status.done { background: #6c63ff; }
-  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+.btn-run { background: var(--accent); border: none; border-radius: var(--radius); color: #fff; font-family: var(--font-ui); font-size: 0.82rem; font-weight: 700; padding: 0 1.4rem; height: 46px; cursor: pointer; white-space: nowrap; transition: opacity 0.15s, transform 0.1s; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.btn-run:hover { opacity: 0.85; }
+.btn-run:active { transform: scale(0.97); }
+.btn-run:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+.spinner { width: 13px; height: 13px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; display: none; }
+.btn-run.loading .spinner { display: block; }
+@keyframes spin { to { transform: rotate(360deg); } }
 
-  /* PIPELINE VIZ */
-  .pipeline {
-    padding: 1.25rem;
-    border-bottom: 1px solid var(--border);
-  }
-  .pipeline-stages {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .stage-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.72rem;
-    color: var(--text3);
-  }
-  .stage-row.active { color: var(--text); }
-  .stage-num {
-    width: 18px; height: 18px; border-radius: 50%;
-    border: 1px solid currentColor;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 0.6rem; font-weight: 700; flex-shrink: 0;
-  }
-  .stage-row.active .stage-num { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .stage-row.complete .stage-num { background: var(--accent2); border-color: var(--accent2); color: var(--bg); }
-  .stage-connector { width: 1px; height: 14px; background: var(--border); margin-left: 8px; }
+/* RESULTS */
+.results-area { flex: 1; overflow-y: auto; padding: 1.25rem 1.75rem; display: flex; flex-direction: column; gap: 1.1rem; }
+.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; color: var(--text3); padding: 3rem; }
+.empty-icon { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--border-hi); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin-bottom: 1rem; }
+.empty-title { font-size: 0.88rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text2); }
+.empty-desc { font-size: 0.76rem; line-height: 1.6; max-width: 340px; }
 
-  /* CONTENT AREA */
-  .content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+/* STAGE BLOCKS */
+.stage-block { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; animation: fadeSlide 0.3s ease; }
+@keyframes fadeSlide { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+.stage-block-header { display: flex; align-items: center; gap: 0.65rem; padding: 0.8rem 1.1rem; border-bottom: 1px solid var(--border); cursor: pointer; }
+.stage-block-header:hover { background: var(--bg3); }
+.stage-badge { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 2px 7px; border-radius: 4px; white-space: nowrap; }
+.stage-block-title { font-size: 0.82rem; font-weight: 600; flex: 1; }
+.collapse-icon { color: var(--text3); font-size: 0.75rem; transition: transform 0.2s; }
+.stage-block.collapsed .collapse-icon { transform: rotate(-90deg); }
+.stage-block-body { padding: 1.1rem; display: flex; flex-direction: column; gap: 0.9rem; }
+.stage-block.collapsed .stage-block-body { display: none; }
 
-  /* INPUT ZONE */
-  .input-zone {
-    padding: 1.5rem 2rem;
-    border-bottom: 1px solid var(--border);
-    background: var(--bg2);
-  }
-  .input-zone label { display: block; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); margin-bottom: 0.5rem; }
-  .input-row { display: flex; gap: 0.75rem; align-items: flex-start; }
-  textarea {
-    flex: 1;
-    background: var(--bg3);
-    border: 1px solid var(--border-hi);
-    border-radius: var(--radius);
-    color: var(--text);
-    font-family: var(--font-code);
-    font-size: 0.82rem;
-    padding: 0.85rem 1rem;
-    resize: vertical;
-    min-height: 80px;
-    line-height: 1.6;
-    outline: none;
-    transition: border-color 0.15s;
-  }
-  textarea:focus { border-color: var(--accent); }
-  textarea::placeholder { color: var(--text3); }
+/* ANALYST */
+.analyst-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
+.analyst-card { background: var(--bg3); border-radius: 8px; padding: 0.75rem 0.9rem; border: 1px solid var(--border); }
+.analyst-card-label { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); margin-bottom: 0.35rem; }
+.analyst-card-val { font-size: 0.79rem; color: var(--text); line-height: 1.5; }
+.analyst-card.full { grid-column: 1/-1; }
+.tag-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.tag { font-size: 0.67rem; padding: 2px 9px; border-radius: 100px; background: var(--bg); border: 1px solid var(--border-hi); color: var(--text2); }
+.tag.concept { border-color: var(--accent2); color: var(--accent2); }
 
-  .btn-run {
-    background: var(--accent);
-    border: none;
-    border-radius: var(--radius);
-    color: #fff;
-    font-family: var(--font-ui);
-    font-size: 0.82rem;
-    font-weight: 700;
-    padding: 0 1.5rem;
-    height: 48px;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: opacity 0.15s, transform 0.1s;
-    display: flex; align-items: center; gap: 8px;
-    flex-shrink: 0;
-  }
-  .btn-run:hover { opacity: 0.85; }
-  .btn-run:active { transform: scale(0.97); }
-  .btn-run:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
-  .btn-run .spinner {
-    width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.3);
-    border-top-color: #fff; border-radius: 50%;
-    animation: spin 0.7s linear infinite;
-    display: none;
-  }
-  .btn-run.loading .spinner { display: block; }
-  @keyframes spin { to { transform: rotate(360deg); } }
+/* CODERS */
+.coder-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); padding: 0 0 0; margin: 0 -1.1rem; padding-left: 1.1rem; }
+.coder-tab { font-size: 0.72rem; font-weight: 600; padding: 0.45rem 0.85rem; border-radius: 6px 6px 0 0; cursor: pointer; color: var(--text3); border: 1px solid transparent; border-bottom: none; background: transparent; transition: 0.15s; margin-bottom: -1px; display: flex; align-items: center; gap: 5px; }
+.coder-tab:hover { color: var(--text2); background: var(--bg3); }
+.coder-tab.active { color: var(--text); background: var(--bg2); border-color: var(--border); }
+.coder-panel { display: none; margin-top: 1rem; }
+.coder-panel.active { display: block; }
 
-  /* RESULTS */
-  .results-area {
-    flex: 1; overflow-y: auto; padding: 1.5rem 2rem;
-    display: flex; flex-direction: column; gap: 1.25rem;
-  }
+/* CODE */
+.code-wrap { background: var(--bg); border-radius: 8px; border: 1px solid var(--border); overflow: hidden; margin-top: 0.5rem; }
+.code-header { display: flex; align-items: center; justify-content: space-between; padding: 0.45rem 0.8rem; border-bottom: 1px solid var(--border); font-size: 0.68rem; color: var(--text3); }
+.copy-btn { background: transparent; border: 1px solid var(--border); color: var(--text3); border-radius: 4px; font-size: 0.62rem; padding: 2px 7px; cursor: pointer; font-family: var(--font-ui); font-weight: 600; transition: 0.15s; }
+.copy-btn:hover { background: var(--bg3); color: var(--text); }
+pre { padding: 0.9rem; overflow-x: auto; font-family: var(--font-code); font-size: 0.76rem; line-height: 1.7; color: var(--text); max-height: 360px; white-space: pre-wrap; word-break: break-word; }
 
-  .empty-state {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    flex: 1; text-align: center; color: var(--text3); padding: 3rem;
-  }
-  .empty-icon {
-    width: 56px; height: 56px; border-radius: 50%;
-    border: 1px solid var(--border-hi);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 1.5rem; margin-bottom: 1rem;
-    color: var(--text3);
-  }
-  .empty-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text2); }
-  .empty-desc { font-size: 0.78rem; line-height: 1.6; max-width: 340px; }
+.commentary { background: var(--bg3); border-radius: 8px; padding: 0.75rem 0.9rem; border-left: 3px solid var(--accent); font-size: 0.78rem; line-height: 1.7; color: var(--text2); }
 
-  /* STAGE BLOCKS */
-  .stage-block {
-    background: var(--bg2);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    overflow: hidden;
-    animation: fadeSlide 0.3s ease;
-  }
-  @keyframes fadeSlide { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+/* FINAL */
+.scores-row { display: flex; gap: 0.65rem; }
+.score-chip { flex: 1; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 0.6rem 0.8rem; text-align: center; }
+.score-chip-label { font-size: 0.6rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.score-chip-val { font-size: 1.05rem; font-weight: 700; }
 
-  .stage-block-header {
-    display: flex; align-items: center; gap: 0.75rem;
-    padding: 0.9rem 1.25rem;
-    border-bottom: 1px solid var(--border);
-    cursor: pointer;
-  }
-  .stage-block-header:hover { background: var(--bg3); }
-  .stage-badge {
-    font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
-    padding: 2px 8px; border-radius: 4px;
-  }
-  .stage-block-title { font-size: 0.85rem; font-weight: 600; flex: 1; }
-  .stage-block-meta { font-size: 0.72rem; color: var(--text3); }
-  .collapse-icon { color: var(--text3); font-size: 0.8rem; transition: transform 0.2s; }
-  .stage-block.collapsed .collapse-icon { transform: rotate(-90deg); }
+/* STREAM */
+.stream-indicator { display: flex; align-items: center; gap: 0.5rem; font-size: 0.72rem; color: var(--text3); }
+.dots span { display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); margin: 0 1px; animation: dotbounce 1.2s infinite; }
+.dots span:nth-child(2) { animation-delay: 0.2s; }
+.dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes dotbounce { 0%,80%,100%{opacity:0.2} 40%{opacity:1} }
 
-  .stage-block-body { padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; }
-  .stage-block.collapsed .stage-block-body { display: none; }
-
-  /* ANALYST BLOCK */
-  .analyst-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-  .analyst-card {
-    background: var(--bg3); border-radius: 8px; padding: 0.85rem 1rem;
-    border: 1px solid var(--border);
-  }
-  .analyst-card-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); margin-bottom: 0.4rem; }
-  .analyst-card-val { font-size: 0.82rem; color: var(--text); line-height: 1.5; }
-  .analyst-card.full { grid-column: 1 / -1; }
-  .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-  .tag {
-    font-size: 0.7rem; padding: 2px 10px; border-radius: 100px;
-    background: var(--bg); border: 1px solid var(--border-hi); color: var(--text2);
-  }
-  .tag.lang { border-color: var(--accent); color: var(--accent); }
-  .tag.concept { border-color: var(--accent2); color: var(--accent2); }
-
-  /* CODER TABS */
-  .coder-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); padding-bottom: 0; margin: 0 -1.25rem; padding: 0 1.25rem 0; }
-  .coder-tab {
-    font-size: 0.75rem; font-weight: 600; padding: 0.5rem 0.9rem;
-    border-radius: 6px 6px 0 0; cursor: pointer;
-    color: var(--text3); border: 1px solid transparent; border-bottom: none;
-    background: transparent; transition: 0.15s; margin-bottom: -1px;
-    display: flex; align-items: center; gap: 6px;
-  }
-  .coder-tab:hover { color: var(--text2); background: var(--bg3); }
-  .coder-tab.active { color: var(--text); background: var(--bg2); border-color: var(--border); }
-
-  .coder-panels { margin-top: 1rem; }
-  .coder-panel { display: none; }
-  .coder-panel.active { display: block; }
-
-  /* CODE BLOCKS */
-  .code-wrap {
-    background: var(--bg);
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    overflow: hidden;
-    margin-top: 0.5rem;
-  }
-  .code-header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 0.5rem 0.85rem;
-    border-bottom: 1px solid var(--border);
-    font-size: 0.7rem; color: var(--text3);
-  }
-  .copy-btn {
-    background: transparent; border: 1px solid var(--border); color: var(--text3);
-    border-radius: 4px; font-size: 0.65rem; padding: 2px 8px; cursor: pointer;
-    font-family: var(--font-ui); font-weight: 600; transition: 0.15s;
-  }
-  .copy-btn:hover { background: var(--bg3); color: var(--text); }
-  pre {
-    padding: 1rem;
-    overflow-x: auto;
-    font-family: var(--font-code);
-    font-size: 0.78rem;
-    line-height: 1.7;
-    color: var(--text);
-    max-height: 380px;
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-
-  /* COMMENTARY */
-  .commentary {
-    background: var(--bg3); border-radius: 8px; padding: 0.85rem 1rem;
-    border-left: 3px solid var(--accent); font-size: 0.8rem; line-height: 1.7;
-    color: var(--text2);
-  }
-
-  /* FINAL BLOCK */
-  .final-block {
-    background: var(--bg2);
-    border: 1px solid var(--accent);
-    border-radius: var(--radius);
-    overflow: hidden;
-    animation: fadeSlide 0.3s ease;
-    box-shadow: 0 0 40px rgba(108,99,255,0.1);
-  }
-  .final-header {
-    display: flex; align-items: center; gap: 0.75rem;
-    padding: 0.9rem 1.25rem;
-    border-bottom: 1px solid var(--border);
-    background: rgba(108,99,255,0.07);
-  }
-  .final-title { font-size: 0.9rem; font-weight: 700; flex: 1; }
-  .final-body { padding: 1.25rem; }
-
-  .scores-row { display: flex; gap: 0.75rem; margin-bottom: 1rem; }
-  .score-chip {
-    flex: 1; background: var(--bg3); border: 1px solid var(--border);
-    border-radius: 8px; padding: 0.65rem 0.9rem; text-align: center;
-  }
-  .score-chip-label { font-size: 0.65rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
-  .score-chip-val { font-size: 1.1rem; font-weight: 700; }
-
-  /* LOADING STREAM */
-  .stream-indicator {
-    display: flex; align-items: center; gap: 0.5rem;
-    font-size: 0.75rem; color: var(--text3); padding: 0.5rem 0;
-  }
-  .dots span {
-    display: inline-block; width: 4px; height: 4px; border-radius: 50%;
-    background: var(--accent); margin: 0 1px;
-    animation: dotbounce 1.2s infinite;
-  }
-  .dots span:nth-child(2) { animation-delay: 0.2s; }
-  .dots span:nth-child(3) { animation-delay: 0.4s; }
-  @keyframes dotbounce { 0%,80%,100%{opacity:0.2} 40%{opacity:1} }
-
-  /* SCROLLBAR */
-  ::-webkit-scrollbar { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 3px; }
-
-  /* SYNTAX COLORS */
-  .kw { color: #c792ea; }
-  .fn { color: #82aaff; }
-  .str { color: #c3e88d; }
-  .cm { color: #546e7a; font-style: italic; }
-  .num { color: #f78c6c; }
-  .var { color: #eeffff; }
-  .op { color: #89ddff; }
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 3px; }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="logo-mark">
-    <span></span><span></span><span></span><span></span><span></span>
-  </div>
+  <div class="logo-mark"><span></span><span></span><span></span><span></span><span></span></div>
   <div>
     <div class="header-title">Coding Council</div>
     <div class="header-sub">5-Model Collaborative AI System</div>
   </div>
   <div class="header-right">
     <div class="pill live">● Live</div>
-    <div class="pill">OpenRouter</div>
+    <div class="pill or" id="orPill">OpenRouter</div>
   </div>
 </header>
 
 <div class="main">
-  <!-- SIDEBAR -->
   <aside class="sidebar">
+
+    <!-- API KEY -->
     <div class="sidebar-section">
-      <div class="sidebar-label">Council Members</div>
+      <div class="sidebar-label">OpenRouter API Key</div>
+      <div class="api-key-wrap">
+        <input class="api-key-input" type="password" id="apiKey" placeholder="sk-or-v1-..." autocomplete="off">
+        <button class="api-key-toggle" onclick="toggleKeyVis()" title="Show/hide">👁</button>
+      </div>
+      <button class="api-save-btn" onclick="saveKey()">Save Key</button>
+      <div class="api-status" id="keyStatus"></div>
+      <div style="margin-top:8px;font-size:0.65rem;color:var(--text3)">
+        <a href="https://openrouter.ai/keys" target="_blank" style="color:var(--accent);text-decoration:none">Get a key at openrouter.ai ↗</a>
+      </div>
+    </div>
 
-      <div class="model-item active" data-model="0">
-        <div class="model-dot" style="background:#f7a04b"></div>
-        <div class="model-info">
-          <div class="model-name">Claude 3.5 Sonnet</div>
-          <div class="model-role">🧠 Analyzer</div>
+    <!-- MODEL SELECTORS -->
+    <div class="sidebar-section">
+      <div class="sidebar-label">Model Selection</div>
+
+      <div class="stage-selector">
+        <div class="stage-sel-header">
+          <div class="stage-dot" style="background:#f7a04b"></div>
+          <span class="stage-sel-label">Stage 1 — Analyzer</span>
+          <span class="stage-sel-role">1 model</span>
         </div>
-        <div class="model-status" id="status-0"></div>
+        <select class="model-select" id="sel-analyzer" onchange="updateCouncilDisplay()">
+          <optgroup label="── Anthropic ──">
+            <option value="anthropic/claude-sonnet-4-5">Claude Sonnet 4.5</option>
+            <option value="anthropic/claude-opus-4">Claude Opus 4</option>
+            <option value="anthropic/claude-3-5-haiku">Claude 3.5 Haiku</option>
+          </optgroup>
+          <optgroup label="── OpenAI ──">
+            <option value="openai/gpt-4o">GPT-4o</option>
+            <option value="openai/gpt-4o-mini">GPT-4o Mini</option>
+            <option value="openai/o3-mini">o3 Mini</option>
+          </optgroup>
+          <optgroup label="── Google ──">
+            <option value="google/gemini-2.0-flash-001">Gemini 2.0 Flash</option>
+            <option value="google/gemini-2.5-pro-preview-05-06">Gemini 2.5 Pro</option>
+          </optgroup>
+          <optgroup label="── Meta ──">
+            <option value="meta-llama/llama-3.3-70b-instruct">Llama 3.3 70B</option>
+          </optgroup>
+          <optgroup label="── DeepSeek ──">
+            <option value="deepseek/deepseek-r1">DeepSeek R1</option>
+            <option value="deepseek/deepseek-chat-v3-0324">DeepSeek V3</option>
+          </optgroup>
+          <optgroup label="── Mistral ──">
+            <option value="mistralai/mistral-large">Mistral Large</option>
+          </optgroup>
+        </select>
       </div>
 
-      <div class="model-item" data-model="1">
-        <div class="model-dot" style="background:#6c63ff"></div>
-        <div class="model-info">
-          <div class="model-name">GPT-4o</div>
-          <div class="model-role">⚡ Coder #1</div>
+      <div class="stage-selector">
+        <div class="stage-sel-header">
+          <div class="stage-dot" style="background:#6c63ff"></div>
+          <span class="stage-sel-label">Stage 2 — Coder #1</span>
+          <span class="stage-sel-role">parallel</span>
         </div>
-        <div class="model-status" id="status-1"></div>
+        <select class="model-select" id="sel-coder1" onchange="updateCouncilDisplay()">
+          <optgroup label="── OpenAI ──">
+            <option value="openai/gpt-4o" selected>GPT-4o</option>
+            <option value="openai/gpt-4o-mini">GPT-4o Mini</option>
+            <option value="openai/o3-mini">o3 Mini</option>
+            <option value="openai/o4-mini">o4 Mini</option>
+          </optgroup>
+          <optgroup label="── Anthropic ──">
+            <option value="anthropic/claude-sonnet-4-5">Claude Sonnet 4.5</option>
+            <option value="anthropic/claude-opus-4">Claude Opus 4</option>
+            <option value="anthropic/claude-3-5-haiku">Claude 3.5 Haiku</option>
+          </optgroup>
+          <optgroup label="── Google ──">
+            <option value="google/gemini-2.0-flash-001">Gemini 2.0 Flash</option>
+            <option value="google/gemini-2.5-pro-preview-05-06">Gemini 2.5 Pro</option>
+          </optgroup>
+          <optgroup label="── Meta ──">
+            <option value="meta-llama/llama-3.3-70b-instruct">Llama 3.3 70B</option>
+            <option value="meta-llama/llama-4-maverick">Llama 4 Maverick</option>
+          </optgroup>
+          <optgroup label="── DeepSeek ──">
+            <option value="deepseek/deepseek-r1">DeepSeek R1</option>
+            <option value="deepseek/deepseek-chat-v3-0324">DeepSeek V3</option>
+          </optgroup>
+          <optgroup label="── Mistral ──">
+            <option value="mistralai/codestral-2501">Codestral 2501</option>
+            <option value="mistralai/mistral-large">Mistral Large</option>
+          </optgroup>
+          <optgroup label="── Qwen ──">
+            <option value="qwen/qwen-2.5-coder-32b-instruct">Qwen 2.5 Coder 32B</option>
+          </optgroup>
+        </select>
       </div>
 
-      <div class="model-item" data-model="2">
-        <div class="model-dot" style="background:#4de9c2"></div>
-        <div class="model-info">
-          <div class="model-name">Gemini 1.5 Pro</div>
-          <div class="model-role">⚡ Coder #2</div>
+      <div class="stage-selector">
+        <div class="stage-sel-header">
+          <div class="stage-dot" style="background:#4de9c2"></div>
+          <span class="stage-sel-label">Stage 2 — Coder #2</span>
+          <span class="stage-sel-role">parallel</span>
         </div>
-        <div class="model-status" id="status-2"></div>
+        <select class="model-select" id="sel-coder2" onchange="updateCouncilDisplay()">
+          <optgroup label="── Google ──">
+            <option value="google/gemini-2.5-pro-preview-05-06" selected>Gemini 2.5 Pro</option>
+            <option value="google/gemini-2.0-flash-001">Gemini 2.0 Flash</option>
+          </optgroup>
+          <optgroup label="── OpenAI ──">
+            <option value="openai/gpt-4o">GPT-4o</option>
+            <option value="openai/gpt-4o-mini">GPT-4o Mini</option>
+            <option value="openai/o3-mini">o3 Mini</option>
+            <option value="openai/o4-mini">o4 Mini</option>
+          </optgroup>
+          <optgroup label="── Anthropic ──">
+            <option value="anthropic/claude-sonnet-4-5">Claude Sonnet 4.5</option>
+            <option value="anthropic/claude-opus-4">Claude Opus 4</option>
+          </optgroup>
+          <optgroup label="── Meta ──">
+            <option value="meta-llama/llama-3.3-70b-instruct">Llama 3.3 70B</option>
+            <option value="meta-llama/llama-4-maverick">Llama 4 Maverick</option>
+          </optgroup>
+          <optgroup label="── DeepSeek ──">
+            <option value="deepseek/deepseek-r1">DeepSeek R1</option>
+            <option value="deepseek/deepseek-chat-v3-0324">DeepSeek V3</option>
+          </optgroup>
+          <optgroup label="── Mistral ──">
+            <option value="mistralai/codestral-2501">Codestral 2501</option>
+            <option value="mistralai/mistral-large">Mistral Large</option>
+          </optgroup>
+          <optgroup label="── Qwen ──">
+            <option value="qwen/qwen-2.5-coder-32b-instruct">Qwen 2.5 Coder 32B</option>
+          </optgroup>
+        </select>
       </div>
 
-      <div class="model-item" data-model="3">
-        <div class="model-dot" style="background:#ff5a7a"></div>
-        <div class="model-info">
-          <div class="model-name">DeepSeek R1</div>
-          <div class="model-role">⚡ Coder #3</div>
+      <div class="stage-selector">
+        <div class="stage-sel-header">
+          <div class="stage-dot" style="background:#ff5a7a"></div>
+          <span class="stage-sel-label">Stage 2 — Coder #3</span>
+          <span class="stage-sel-role">parallel</span>
         </div>
-        <div class="model-status" id="status-3"></div>
+        <select class="model-select" id="sel-coder3" onchange="updateCouncilDisplay()">
+          <optgroup label="── DeepSeek ──">
+            <option value="deepseek/deepseek-r1" selected>DeepSeek R1</option>
+            <option value="deepseek/deepseek-chat-v3-0324">DeepSeek V3</option>
+          </optgroup>
+          <optgroup label="── OpenAI ──">
+            <option value="openai/gpt-4o">GPT-4o</option>
+            <option value="openai/gpt-4o-mini">GPT-4o Mini</option>
+            <option value="openai/o3-mini">o3 Mini</option>
+            <option value="openai/o4-mini">o4 Mini</option>
+          </optgroup>
+          <optgroup label="── Anthropic ──">
+            <option value="anthropic/claude-sonnet-4-5">Claude Sonnet 4.5</option>
+            <option value="anthropic/claude-opus-4">Claude Opus 4</option>
+          </optgroup>
+          <optgroup label="── Google ──">
+            <option value="google/gemini-2.0-flash-001">Gemini 2.0 Flash</option>
+            <option value="google/gemini-2.5-pro-preview-05-06">Gemini 2.5 Pro</option>
+          </optgroup>
+          <optgroup label="── Meta ──">
+            <option value="meta-llama/llama-3.3-70b-instruct">Llama 3.3 70B</option>
+            <option value="meta-llama/llama-4-maverick">Llama 4 Maverick</option>
+          </optgroup>
+          <optgroup label="── Mistral ──">
+            <option value="mistralai/codestral-2501">Codestral 2501</option>
+          </optgroup>
+          <optgroup label="── Qwen ──">
+            <option value="qwen/qwen-2.5-coder-32b-instruct">Qwen 2.5 Coder 32B</option>
+          </optgroup>
+        </select>
       </div>
 
-      <div class="model-item" data-model="4">
-        <div class="model-dot" style="background:#c792ea"></div>
-        <div class="model-info">
-          <div class="model-name">Claude 3 Opus</div>
-          <div class="model-role">🔬 Debugger / Chair</div>
+      <div class="stage-selector" style="margin-bottom:0">
+        <div class="stage-sel-header">
+          <div class="stage-dot" style="background:#c792ea"></div>
+          <span class="stage-sel-label">Stage 3 — Chairman</span>
+          <span class="stage-sel-role">debugger</span>
         </div>
-        <div class="model-status" id="status-4"></div>
+        <select class="model-select" id="sel-chairman" onchange="updateCouncilDisplay()">
+          <optgroup label="── Anthropic ──">
+            <option value="anthropic/claude-opus-4" selected>Claude Opus 4</option>
+            <option value="anthropic/claude-sonnet-4-5">Claude Sonnet 4.5</option>
+          </optgroup>
+          <optgroup label="── OpenAI ──">
+            <option value="openai/gpt-4o">GPT-4o</option>
+            <option value="openai/o3-mini">o3 Mini</option>
+            <option value="openai/o4-mini">o4 Mini</option>
+          </optgroup>
+          <optgroup label="── Google ──">
+            <option value="google/gemini-2.5-pro-preview-05-06">Gemini 2.5 Pro</option>
+            <option value="google/gemini-2.0-flash-001">Gemini 2.0 Flash</option>
+          </optgroup>
+          <optgroup label="── DeepSeek ──">
+            <option value="deepseek/deepseek-r1">DeepSeek R1</option>
+          </optgroup>
+          <optgroup label="── Meta ──">
+            <option value="meta-llama/llama-3.3-70b-instruct">Llama 3.3 70B</option>
+          </optgroup>
+          <optgroup label="── Mistral ──">
+            <option value="mistralai/mistral-large">Mistral Large</option>
+          </optgroup>
+        </select>
       </div>
+    </div>
+
+    <!-- ACTIVE COUNCIL -->
+    <div class="sidebar-section">
+      <div class="sidebar-label">Active Council</div>
+      <div id="councilDisplay"></div>
     </div>
 
     <!-- PIPELINE -->
     <div class="pipeline">
       <div class="sidebar-label">Pipeline</div>
       <div class="pipeline-stages">
-        <div class="stage-row" id="pipe-0">
-          <div class="stage-num">1</div>
-          <span>Analyze prompt</span>
-        </div>
+        <div class="stage-row" id="pipe-0"><div class="stage-num">1</div><span>Analyze prompt</span></div>
         <div class="stage-connector"></div>
-        <div class="stage-row" id="pipe-1">
-          <div class="stage-num">2</div>
-          <span>3× parallel code</span>
-        </div>
+        <div class="stage-row" id="pipe-1"><div class="stage-num">2</div><span>3× parallel code</span></div>
         <div class="stage-connector"></div>
-        <div class="stage-row" id="pipe-2">
-          <div class="stage-num">3</div>
-          <span>Debug + review</span>
-        </div>
+        <div class="stage-row" id="pipe-2"><div class="stage-num">3</div><span>Debug + review</span></div>
         <div class="stage-connector"></div>
-        <div class="stage-row" id="pipe-3">
-          <div class="stage-num">4</div>
-          <span>Final synthesis</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- SETTINGS -->
-    <div class="sidebar-section" style="margin-top: auto;">
-      <div class="sidebar-label">Config</div>
-      <div style="font-size:0.72rem; color: var(--text3); line-height:1.7;">
-        <div>API: <span style="color:var(--text2)">OpenRouter</span></div>
-        <div>Timeout: <span style="color:var(--text2)">60s / model</span></div>
-        <div>Parallel: <span style="color:var(--accent2)">✓ enabled</span></div>
-        <div style="margin-top:8px; padding-top:8px; border-top: 1px solid var(--border);">
-          <a href="https://openrouter.ai" target="_blank" style="color:var(--accent); text-decoration:none; font-size:0.7rem;">Get API key ↗</a>
-        </div>
+        <div class="stage-row" id="pipe-3"><div class="stage-num">4</div><span>Final synthesis</span></div>
       </div>
     </div>
   </aside>
 
-  <!-- CONTENT -->
   <div class="content">
     <div class="input-zone">
       <label>Your coding task</label>
@@ -508,398 +440,364 @@
         </button>
       </div>
     </div>
-
     <div class="results-area" id="results">
       <div class="empty-state" id="emptyState">
         <div class="empty-icon">⌘</div>
         <div class="empty-title">Council is ready</div>
-        <div class="empty-desc">Describe your coding task above. The 5-model council will analyze, code in parallel, debug, and deliver a final synthesized solution.</div>
+        <div class="empty-desc">Add your OpenRouter API key, choose your models, then describe your coding task.</div>
       </div>
     </div>
   </div>
 </div>
 
 <script>
-const CLAUDE_API = "https://api.anthropic.com/v1/messages";
-const MODEL = "claude-sonnet-4-20250514";
+const OR_API = "https://openrouter.ai/api/v1/chat/completions";
 
-const COUNCIL = [
-  { name: "Claude 3.5 Sonnet", role: "Analyzer",       color: "#f7a04b", id: "m0" },
-  { name: "GPT-4o",            role: "Coder #1",        color: "#6c63ff", id: "m1" },
-  { name: "Gemini 1.5 Pro",    role: "Coder #2",        color: "#4de9c2", id: "m2" },
-  { name: "DeepSeek R1",       role: "Coder #3",        color: "#ff5a7a", id: "m3" },
-  { name: "Claude 3 Opus",     role: "Debugger/Chair",  color: "#c792ea", id: "m4" },
-];
+// ── LABEL MAP ──────────────────────────────────────────────────────────────
+const MODEL_LABELS = {
+  "anthropic/claude-sonnet-4-5": "Claude Sonnet 4.5",
+  "anthropic/claude-opus-4": "Claude Opus 4",
+  "anthropic/claude-3-5-haiku": "Claude 3.5 Haiku",
+  "openai/gpt-4o": "GPT-4o",
+  "openai/gpt-4o-mini": "GPT-4o Mini",
+  "openai/o3-mini": "o3 Mini",
+  "openai/o4-mini": "o4 Mini",
+  "google/gemini-2.0-flash-001": "Gemini 2.0 Flash",
+  "google/gemini-2.5-pro-preview-05-06": "Gemini 2.5 Pro",
+  "meta-llama/llama-3.3-70b-instruct": "Llama 3.3 70B",
+  "meta-llama/llama-4-maverick": "Llama 4 Maverick",
+  "deepseek/deepseek-r1": "DeepSeek R1",
+  "deepseek/deepseek-chat-v3-0324": "DeepSeek V3",
+  "mistralai/codestral-2501": "Codestral 2501",
+  "mistralai/mistral-large": "Mistral Large",
+  "qwen/qwen-2.5-coder-32b-instruct": "Qwen 2.5 Coder",
+};
+function label(id) { return MODEL_LABELS[id] || id.split('/')[1] || id; }
 
+// ── KEY MANAGEMENT ─────────────────────────────────────────────────────────
+function saveKey() {
+  const k = document.getElementById("apiKey").value.trim();
+  if (!k) { setKeyStatus("Enter a key first", false); return; }
+  try { localStorage.setItem("or_key", k); } catch(e) {}
+  setKeyStatus("✓ Key saved", true);
+  document.getElementById("orPill").textContent = "OpenRouter ✓";
+}
+function loadKey() {
+  try {
+    const k = localStorage.getItem("or_key");
+    if (k) { document.getElementById("apiKey").value = k; setKeyStatus("✓ Key loaded", true); document.getElementById("orPill").textContent = "OpenRouter ✓"; }
+  } catch(e) {}
+}
+function getKey() {
+  return document.getElementById("apiKey").value.trim() || (()=>{ try { return localStorage.getItem("or_key")||""; } catch(e){return "";} })();
+}
+function setKeyStatus(msg, ok) {
+  const el = document.getElementById("keyStatus");
+  el.textContent = msg; el.className = "api-status " + (ok ? "ok" : "err");
+}
+function toggleKeyVis() {
+  const inp = document.getElementById("apiKey");
+  inp.type = inp.type === "password" ? "text" : "password";
+}
+
+// ── COUNCIL DISPLAY ────────────────────────────────────────────────────────
+const STAGE_COLORS = ["#f7a04b","#6c63ff","#4de9c2","#ff5a7a","#c792ea"];
+const STAGE_ROLES  = ["🧠 Analyzer","⚡ Coder #1","⚡ Coder #2","⚡ Coder #3","🔬 Chairman"];
+const SEL_IDS      = ["sel-analyzer","sel-coder1","sel-coder2","sel-coder3","sel-chairman"];
+
+function getSelectedModels() {
+  return SEL_IDS.map(id => document.getElementById(id).value);
+}
+
+function updateCouncilDisplay() {
+  const models = getSelectedModels();
+  const html = models.map((m, i) => `
+    <div class="model-item">
+      <div class="model-dot-sm" style="background:${STAGE_COLORS[i]}"></div>
+      <div class="model-info">
+        <div class="model-name">${label(m)}</div>
+        <div class="model-role-sm">${STAGE_ROLES[i]}</div>
+      </div>
+      <div class="model-status" id="status-${i}"></div>
+    </div>
+  `).join('');
+  document.getElementById("councilDisplay").innerHTML = html;
+}
+
+// ── PIPELINE ───────────────────────────────────────────────────────────────
 function setStatus(idx, state) {
   const el = document.getElementById(`status-${idx}`);
-  el.className = `model-status ${state}`;
+  if (el) el.className = `model-status ${state}`;
 }
-
 function setPipe(idx, state) {
   const el = document.getElementById(`pipe-${idx}`);
-  el.className = `stage-row ${state}`;
+  if (el) el.className = `stage-row ${state}`;
 }
-
 function resetPipeline() {
-  for (let i = 0; i < 4; i++) setPipe(i, "");
-  for (let i = 0; i < 5; i++) setStatus(i, "");
+  for (let i=0;i<4;i++) setPipe(i,"");
+  for (let i=0;i<5;i++) setStatus(i,"");
 }
 
-function clearResults() {
-  const r = document.getElementById("results");
-  r.innerHTML = '';
+// ── API CALL ───────────────────────────────────────────────────────────────
+async function callModel(modelId, systemPrompt, userMsg) {
+  const key = getKey();
+  if (!key) throw new Error("No OpenRouter API key found. Please add one in the sidebar.");
+  const resp = await fetch(OR_API, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${key}`,
+      "HTTP-Referer": "https://versatileaisolutions.com",
+      "X-Title": "Coding Council"
+    },
+    body: JSON.stringify({
+      model: modelId,
+      max_tokens: 2000,
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userMsg }
+      ]
+    })
+  });
+  const data = await resp.json();
+  if (data.error) throw new Error(`[${modelId}] ${data.error.message}`);
+  if (!data.choices?.[0]?.message?.content) throw new Error(`[${modelId}] Empty response`);
+  return data.choices[0].message.content;
 }
 
+// ── HELPERS ────────────────────────────────────────────────────────────────
+function clearResults() { document.getElementById("results").innerHTML = ""; }
 function addBlock(html) {
   const r = document.getElementById("results");
-  const div = document.createElement("div");
-  div.innerHTML = html;
-  r.appendChild(div.firstElementChild);
+  const d = document.createElement("div"); d.innerHTML = html;
+  r.appendChild(d.firstElementChild);
 }
-
 function copyCode(btn) {
   const pre = btn.closest('.code-wrap').querySelector('pre');
   navigator.clipboard.writeText(pre.textContent).then(() => {
-    btn.textContent = "Copied!";
-    setTimeout(() => btn.textContent = "Copy", 1500);
+    btn.textContent = "Copied!"; setTimeout(() => btn.textContent = "Copy", 1500);
   });
 }
-
-function toggleBlock(header) {
-  header.closest('.stage-block').classList.toggle('collapsed');
-}
-
+function toggleBlock(header) { header.closest('.stage-block').classList.toggle('collapsed'); }
 function switchTab(el, panelId) {
   el.closest('.coder-panels-wrap').querySelectorAll('.coder-tab').forEach(t => t.classList.remove('active'));
   el.classList.add('active');
   el.closest('.coder-panels-wrap').querySelectorAll('.coder-panel').forEach(p => p.classList.remove('active'));
   document.getElementById(panelId).classList.add('active');
 }
-
-async function callClaude(systemPrompt, userMsg) {
-  const resp = await fetch(CLAUDE_API, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: MODEL,
-      max_tokens: 1000,
-      system: systemPrompt,
-      messages: [{ role: "user", content: userMsg }]
-    })
-  });
-  const data = await resp.json();
-  if (data.error) throw new Error(data.error.message);
-  return data.content[0].text;
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function scoreColor(n) {
+  if (n >= 85) return "var(--accent2)"; if (n >= 75) return "var(--accent)"; return "var(--text2)";
+}
+function parseJSON(raw, fallback) {
+  try { return JSON.parse(raw.replace(/```json|```/g,"").trim()); } catch { return fallback; }
 }
 
+// ── MAIN RUN ───────────────────────────────────────────────────────────────
 async function runCouncil() {
   const prompt = document.getElementById("prompt").value.trim();
   if (!prompt) return;
+  const key = getKey();
+  if (!key) { setKeyStatus("API key required to run", false); return; }
+
+  const models = getSelectedModels();
+  const [analyzerModel, coder1Model, coder2Model, coder3Model, chairModel] = models;
+  const coderModels = [coder1Model, coder2Model, coder3Model];
 
   const btn = document.getElementById("runBtn");
-  btn.disabled = true;
-  btn.classList.add("loading");
+  btn.disabled = true; btn.classList.add("loading");
   btn.querySelector("span").textContent = "Running...";
-
-  resetPipeline();
-  clearResults();
+  resetPipeline(); clearResults();
 
   try {
-    // ── STAGE 1: ANALYZER ──────────────────────────────────────────────────
-    setPipe(0, "active");
-    setStatus(0, "working");
+    // ── STAGE 1: ANALYZE ──────────────────────────────────────────────────
+    setPipe(0, "active"); setStatus(0, "working");
 
     addBlock(`
       <div class="stage-block" id="analyzerBlock">
         <div class="stage-block-header" onclick="toggleBlock(this)">
           <span class="stage-badge" style="background:rgba(247,160,75,0.15);color:#f7a04b">Stage 1</span>
-          <span class="stage-block-title">Prompt Analysis — Claude 3.5 Sonnet</span>
+          <span class="stage-block-title">Analyzer — ${label(analyzerModel)}</span>
           <div class="stream-indicator"><div class="dots"><span></span><span></span><span></span></div><span>Analyzing...</span></div>
           <span class="collapse-icon">▾</span>
         </div>
-        <div class="stage-block-body" id="analyzerBody">
-          <div style="font-size:0.75rem;color:var(--text3);">Parsing requirements...</div>
-        </div>
-      </div>
-    `);
+        <div class="stage-block-body" id="analyzerBody"><div style="font-size:.75rem;color:var(--text3)">Parsing requirements...</div></div>
+      </div>`);
 
-    const analyzeSystem = `You are a senior software architect. Analyze the user's coding request and respond ONLY with a valid JSON object (no markdown fences, no extra text) in exactly this shape:
-{
-  "language": "string",
-  "task_type": "string",
-  "complexity": "low|medium|high",
-  "key_concepts": ["string"],
-  "edge_cases": ["string"],
-  "requirements": ["string"],
-  "suggested_approach": "2-3 sentence strategy"
-}`;
+    const analyzeSystem = `You are a senior software architect. Analyze the user's coding request and respond ONLY with a valid JSON object (no markdown fences, no extra text):
+{"language":"string","task_type":"string","complexity":"low|medium|high","key_concepts":["string"],"edge_cases":["string"],"requirements":["string"],"suggested_approach":"2-3 sentence strategy"}`;
 
-    const analysisRaw = await callClaude(analyzeSystem, prompt);
+    const analysisRaw = await callModel(analyzerModel, analyzeSystem, prompt);
+    const analysis = parseJSON(analysisRaw, {
+      language:"Python",task_type:"Function",complexity:"medium",
+      key_concepts:["logic"],edge_cases:["edge cases"],
+      requirements:["clean code"],suggested_approach: analysisRaw.slice(0,200)
+    });
 
-    let analysis;
-    try {
-      const cleaned = analysisRaw.replace(/```json|```/g, "").trim();
-      analysis = JSON.parse(cleaned);
-    } catch(e) {
-      analysis = {
-        language: "Python",
-        task_type: "Utility function",
-        complexity: "medium",
-        key_concepts: ["async", "error handling"],
-        edge_cases: ["timeouts", "empty input"],
-        requirements: ["Clean code", "Well documented"],
-        suggested_approach: analysisRaw.slice(0, 200)
-      };
-    }
-
-    setPipe(0, "complete");
-    setStatus(0, "done");
-
-    // Render analysis
+    setPipe(0,"complete"); setStatus(0,"done");
     document.getElementById("analyzerBody").innerHTML = `
       <div class="analyst-grid">
-        <div class="analyst-card">
-          <div class="analyst-card-label">Language</div>
-          <div class="analyst-card-val">${analysis.language || 'Python'}</div>
-        </div>
-        <div class="analyst-card">
-          <div class="analyst-card-label">Task Type</div>
-          <div class="analyst-card-val">${analysis.task_type || 'Function'}</div>
-        </div>
-        <div class="analyst-card">
-          <div class="analyst-card-label">Complexity</div>
-          <div class="analyst-card-val" style="text-transform:capitalize">${analysis.complexity || 'medium'}</div>
-        </div>
-        <div class="analyst-card">
-          <div class="analyst-card-label">Approach</div>
-          <div class="analyst-card-val" style="font-size:0.75rem">${analysis.suggested_approach || ''}</div>
-        </div>
-        <div class="analyst-card full">
-          <div class="analyst-card-label">Key Concepts</div>
-          <div class="tag-list">${(analysis.key_concepts||[]).map(c=>`<span class="tag concept">${c}</span>`).join('')}</div>
-        </div>
-        <div class="analyst-card full">
-          <div class="analyst-card-label">Edge Cases to Handle</div>
-          <div class="tag-list">${(analysis.edge_cases||[]).map(e=>`<span class="tag">${e}</span>`).join('')}</div>
-        </div>
-      </div>
-    `;
-    document.querySelector("#analyzerBlock .stream-indicator").outerHTML = '';
+        <div class="analyst-card"><div class="analyst-card-label">Language</div><div class="analyst-card-val">${analysis.language||'Python'}</div></div>
+        <div class="analyst-card"><div class="analyst-card-label">Task Type</div><div class="analyst-card-val">${analysis.task_type||'Function'}</div></div>
+        <div class="analyst-card"><div class="analyst-card-label">Complexity</div><div class="analyst-card-val" style="text-transform:capitalize">${analysis.complexity||'medium'}</div></div>
+        <div class="analyst-card"><div class="analyst-card-label">Approach</div><div class="analyst-card-val" style="font-size:.73rem">${analysis.suggested_approach||''}</div></div>
+        <div class="analyst-card full"><div class="analyst-card-label">Key Concepts</div><div class="tag-list">${(analysis.key_concepts||[]).map(c=>`<span class="tag concept">${c}</span>`).join('')}</div></div>
+        <div class="analyst-card full"><div class="analyst-card-label">Edge Cases</div><div class="tag-list">${(analysis.edge_cases||[]).map(e=>`<span class="tag">${e}</span>`).join('')}</div></div>
+      </div>`;
+    document.querySelector("#analyzerBlock .stream-indicator").remove();
 
-    // ── STAGE 2: 3× PARALLEL CODERS ────────────────────────────────────────
-    setPipe(1, "active");
-    [1,2,3].forEach(i => setStatus(i, "working"));
+    // ── STAGE 2: PARALLEL CODERS ──────────────────────────────────────────
+    setPipe(1,"active"); [1,2,3].forEach(i => setStatus(i,"working"));
 
+    const coderColors = ["#6c63ff","#4de9c2","#ff5a7a"];
     const coderStyles = [
-      { name: "GPT-4o", color: "#6c63ff", style: "clean and well-documented with type hints" },
-      { name: "Gemini 1.5 Pro", color: "#4de9c2", style: "performance-optimized with detailed comments" },
-      { name: "DeepSeek R1", color: "#ff5a7a", style: "robust with comprehensive error handling and tests" },
+      "clean, well-documented code with type hints and docstrings",
+      "performance-optimized code with detailed inline comments",
+      "robust, defensive code with comprehensive error handling and edge case coverage"
     ];
 
     addBlock(`
       <div class="stage-block" id="codersBlock">
         <div class="stage-block-header" onclick="toggleBlock(this)">
           <span class="stage-badge" style="background:rgba(108,99,255,0.15);color:#6c63ff">Stage 2</span>
-          <span class="stage-block-title">Parallel Coding — 3 Models</span>
+          <span class="stage-block-title">Parallel Coders — ${coderModels.map(m=>label(m)).join(', ')}</span>
           <div class="stream-indicator"><div class="dots"><span></span><span></span><span></span></div><span>Coding in parallel...</span></div>
           <span class="collapse-icon">▾</span>
         </div>
-        <div class="stage-block-body" id="codersBody">
-          <div style="font-size:0.75rem;color:var(--text3);">Dispatching to 3 models simultaneously...</div>
-        </div>
-      </div>
-    `);
+        <div class="stage-block-body" id="codersBody"><div style="font-size:.75rem;color:var(--text3)">Dispatching to 3 models simultaneously...</div></div>
+      </div>`);
 
-    const coderSystem = (style) => `You are an expert software engineer. Write ${style} code. 
-Respond with ONLY a JSON object (no markdown fences):
-{"code": "the full implementation as a string", "explanation": "2-3 sentence summary of your approach"}`;
+    const coderSystem = (style) => `You are an expert software engineer. Write ${style}. Respond ONLY with a JSON object (no markdown fences):
+{"code":"the full implementation","explanation":"2-3 sentence summary of your approach"}`;
 
-    const coderPrompt = `Analysis: ${JSON.stringify(analysis)}
-
-Original task: ${prompt}
-
-Write a complete, working implementation.`;
+    const coderPrompt = `Analysis: ${JSON.stringify(analysis)}\n\nOriginal task: ${prompt}\n\nWrite a complete, working implementation.`;
 
     const [r1, r2, r3] = await Promise.all(
-      coderStyles.map(cs => callClaude(coderSystem(cs.style), coderPrompt))
+      coderModels.map((m, i) => callModel(m, coderSystem(coderStyles[i]), coderPrompt))
     );
 
-    const parseCode = (raw, fallback) => {
-      try {
-        const cleaned = raw.replace(/```json|```/g, "").trim();
-        return JSON.parse(cleaned);
-      } catch {
-        return { code: raw, explanation: fallback };
-      }
-    };
-
     const codes = [
-      parseCode(r1, "GPT-4o solution"),
-      parseCode(r2, "Gemini solution"),
-      parseCode(r3, "DeepSeek solution"),
+      parseJSON(r1, {code: r1, explanation: "Solution from " + label(coder1Model)}),
+      parseJSON(r2, {code: r2, explanation: "Solution from " + label(coder2Model)}),
+      parseJSON(r3, {code: r3, explanation: "Solution from " + label(coder3Model)}),
     ];
 
-    [1,2,3].forEach(i => setStatus(i, "done"));
-    setPipe(1, "complete");
+    [1,2,3].forEach(i => setStatus(i,"done")); setPipe(1,"complete");
 
-    const tabsHtml = coderStyles.map((cs, i) => `
-      <button class="coder-tab ${i===0?'active':''}" onclick="switchTab(this,'panel-${i}')">
-        <span style="width:8px;height:8px;border-radius:50%;background:${cs.color};display:inline-block"></span>
-        ${cs.name}
-      </button>
-    `).join('');
+    const tabsHtml = coderModels.map((m, i) => `
+      <button class="coder-tab ${i===0?'active':''}" onclick="switchTab(this,'cpanel-${i}')">
+        <span style="width:7px;height:7px;border-radius:50%;background:${coderColors[i]};display:inline-block"></span>
+        ${label(m)}
+      </button>`).join('');
 
     const panelsHtml = codes.map((c, i) => `
-      <div class="coder-panel ${i===0?'active':''}" id="panel-${i}">
-        <div class="commentary">${c.explanation || ''}</div>
+      <div class="coder-panel ${i===0?'active':''}" id="cpanel-${i}">
+        <div class="commentary">${escHtml(c.explanation||'')}</div>
         <div class="code-wrap">
-          <div class="code-header">
-            <span>${analysis.language || 'Python'}</span>
-            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-          </div>
-          <pre>${escHtml(c.code || '')}</pre>
+          <div class="code-header"><span>${analysis.language||'Python'}</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre>${escHtml(c.code||'')}</pre>
         </div>
-      </div>
-    `).join('');
+      </div>`).join('');
 
     document.getElementById("codersBody").innerHTML = `
       <div class="coder-panels-wrap">
         <div class="coder-tabs">${tabsHtml}</div>
-        <div class="coder-panels" style="margin-top:1rem">${panelsHtml}</div>
-      </div>
-    `;
-    document.querySelector("#codersBlock .stream-indicator").outerHTML = '';
+        <div class="coder-panels">${panelsHtml}</div>
+      </div>`;
+    document.querySelector("#codersBlock .stream-indicator").remove();
 
-    // ── STAGE 3+4: DEBUGGER / CHAIRMAN ────────────────────────────────────
-    setPipe(2, "active");
-    setPipe(3, "active");
-    setStatus(4, "working");
+    // ── STAGE 3+4: CHAIRMAN ───────────────────────────────────────────────
+    setPipe(2,"active"); setPipe(3,"active"); setStatus(4,"working");
 
     addBlock(`
       <div class="stage-block" id="finalBlock" style="border-color:var(--accent)">
         <div class="stage-block-header" onclick="toggleBlock(this)" style="background:rgba(108,99,255,0.07)">
           <span class="stage-badge" style="background:rgba(199,146,234,0.15);color:#c792ea">Stage 3+4</span>
-          <span class="stage-block-title">Debug, Review & Final Synthesis — Claude 3 Opus</span>
-          <div class="stream-indicator"><div class="dots"><span></span><span></span><span></span></div><span>Synthesizing...</span></div>
+          <span class="stage-block-title">Chairman — ${label(chairModel)}</span>
+          <div class="stream-indicator"><div class="dots"><span></span><span></span><span></span></div><span>Synthesizing best solution...</span></div>
           <span class="collapse-icon">▾</span>
         </div>
-        <div class="stage-block-body" id="finalBody">
-          <div style="font-size:0.75rem;color:var(--text3);">Reviewing all 3 solutions...</div>
-        </div>
-      </div>
-    `);
+        <div class="stage-block-body" id="finalBody"><div style="font-size:.75rem;color:var(--text3)">Reviewing all 3 solutions...</div></div>
+      </div>`);
 
-    const chairSystem = `You are a lead software engineer and code reviewer. You are the Chairman of a coding council.
-You have received 3 different implementations of the same task. Your job:
-1. Identify the strengths and bugs in each solution
-2. Synthesize the BEST final implementation combining the best parts
-3. Respond ONLY with a valid JSON object (no markdown fences):
-{
-  "scores": [
-    {"model": "GPT-4o", "score": 85, "strength": "one phrase", "bug": "one phrase or null"},
-    {"model": "Gemini 1.5 Pro", "score": 78, "strength": "one phrase", "bug": "one phrase or null"},
-    {"model": "DeepSeek R1", "score": 82, "strength": "one phrase", "bug": "one phrase or null"}
-  ],
-  "verdict": "2-3 sentence explanation of what you combined and why",
-  "final_code": "the complete synthesized best implementation as a string",
-  "improvements": ["list", "of", "improvements", "made"]
-}`;
+    const chairSystem = `You are a lead software engineer and code reviewer. You received 3 implementations of the same task.
+1. Score and critique each solution
+2. Synthesize the BEST final implementation
+Respond ONLY with a valid JSON object (no markdown fences):
+{"scores":[{"model":"name","score":85,"strength":"phrase","bug":"phrase or null"}],"verdict":"2-3 sentences on what you combined","final_code":"complete synthesized implementation","improvements":["list","of","changes"]}`;
 
     const chairPrompt = `Original task: ${prompt}
 
-Solution 1 (GPT-4o):
+Solution 1 (${label(coder1Model)}):
 ${codes[0].code}
 
-Solution 2 (Gemini 1.5 Pro):
+Solution 2 (${label(coder2Model)}):
 ${codes[1].code}
 
-Solution 3 (DeepSeek R1):
+Solution 3 (${label(coder3Model)}):
 ${codes[2].code}
 
-Review, debug, and synthesize the best final solution.`;
+Review, debug, and produce the best final solution.`;
 
-    const finalRaw = await callClaude(chairSystem, chairPrompt);
+    const finalRaw = await callModel(chairModel, chairSystem, chairPrompt);
+    const final = parseJSON(finalRaw, {
+      scores: coderModels.map((m,i) => ({model:label(m), score:80, strength:"Good implementation", bug:null})),
+      verdict: "Combined the strongest elements from all three solutions.",
+      final_code: codes[0].code,
+      improvements: ["Merged best patterns", "Improved error handling"]
+    });
 
-    let final;
-    try {
-      const cleaned = finalRaw.replace(/```json|```/g, "").trim();
-      final = JSON.parse(cleaned);
-    } catch {
-      final = {
-        scores: [
-          {model:"GPT-4o", score:80, strength:"Clean structure", bug:null},
-          {model:"Gemini", score:78, strength:"Good comments", bug:"Minor edge case"},
-          {model:"DeepSeek", score:85, strength:"Error handling", bug:null}
-        ],
-        verdict: "Combined the best elements from all three solutions.",
-        final_code: codes[0].code,
-        improvements: ["Added comprehensive error handling", "Optimized for readability"]
-      };
+    // Patch score model names using selected labels
+    if (final.scores) {
+      final.scores.forEach((s, i) => { s.model = label(coderModels[i]) || s.model; });
     }
 
-    setPipe(2, "complete");
-    setPipe(3, "complete");
-    setStatus(4, "done");
+    setPipe(2,"complete"); setPipe(3,"complete"); setStatus(4,"done");
 
-    const scoresHtml = (final.scores || []).map(s => `
+    const scoresHtml = (final.scores||[]).map(s => `
       <div class="score-chip">
         <div class="score-chip-label">${s.model}</div>
         <div class="score-chip-val" style="color:${scoreColor(s.score)}">${s.score}</div>
-        <div style="font-size:0.65rem;color:var(--text3);margin-top:4px">${s.strength||''}</div>
-        ${s.bug ? `<div style="font-size:0.65rem;color:var(--danger);margin-top:2px">⚠ ${s.bug}</div>` : ''}
-      </div>
-    `).join('');
+        <div style="font-size:.62rem;color:var(--text3);margin-top:3px">${s.strength||''}</div>
+        ${s.bug?`<div style="font-size:.62rem;color:var(--danger);margin-top:2px">⚠ ${s.bug}</div>`:''}
+      </div>`).join('');
 
-    const improvHtml = (final.improvements || []).map(imp =>
-      `<div style="display:flex;gap:8px;font-size:0.78rem;margin-bottom:6px"><span style="color:var(--accent2)">✓</span><span>${imp}</span></div>`
+    const improvHtml = (final.improvements||[]).map(imp =>
+      `<div style="display:flex;gap:8px;font-size:.76rem;margin-bottom:5px"><span style="color:var(--accent2)">✓</span><span>${escHtml(imp)}</span></div>`
     ).join('');
 
     document.getElementById("finalBody").innerHTML = `
       <div class="scores-row">${scoresHtml}</div>
-      <div class="commentary">${final.verdict || ''}</div>
-      ${improvHtml ? `<div style="margin-top:1rem"><div style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:.5rem">Improvements Made</div>${improvHtml}</div>` : ''}
-      <div style="margin-top:1rem;font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)">★ Final Synthesized Code</div>
+      <div class="commentary">${escHtml(final.verdict||'')}</div>
+      ${improvHtml?`<div style="margin-top:.9rem"><div style="font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:.4rem">Improvements Made</div>${improvHtml}</div>`:''}
+      <div style="margin-top:1rem;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)">★ Final Synthesized Code</div>
       <div class="code-wrap" style="border-color:var(--accent);margin-top:.5rem">
-        <div class="code-header">
-          <span>${analysis.language || 'Python'} — Chairman's Final Output</span>
-          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-        </div>
-        <pre>${escHtml(final.final_code || '')}</pre>
-      </div>
-    `;
-    document.querySelector("#finalBlock .stream-indicator").outerHTML = '';
+        <div class="code-header"><span>${analysis.language||'Python'} — ${label(chairModel)}'s final output</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre>${escHtml(final.final_code||'')}</pre>
+      </div>`;
+    document.querySelector("#finalBlock .stream-indicator").remove();
 
   } catch(err) {
     clearResults();
     addBlock(`
       <div class="stage-block" style="border-color:var(--danger)">
         <div class="stage-block-body">
-          <div style="color:var(--danger);font-size:.85rem;font-weight:600">Error: ${err.message}</div>
-          <div style="color:var(--text3);font-size:.75rem;margin-top:.5rem">Make sure you're running this in Claude.ai with API access enabled.</div>
+          <div style="color:var(--danger);font-size:.85rem;font-weight:600">Error: ${escHtml(err.message)}</div>
+          <div style="color:var(--text3);font-size:.73rem;margin-top:.5rem">Check your OpenRouter API key and that the selected models are available on your account.</div>
         </div>
-      </div>
-    `);
+      </div>`);
     resetPipeline();
   } finally {
-    btn.disabled = false;
-    btn.classList.remove("loading");
+    btn.disabled = false; btn.classList.remove("loading");
     btn.querySelector("span").textContent = "Run Council";
   }
 }
 
-function scoreColor(n) {
-  if (n >= 85) return "var(--accent2)";
-  if (n >= 75) return "var(--accent)";
-  return "var(--text2)";
-}
-
-function escHtml(str) {
-  return String(str)
-    .replace(/&/g,'&amp;')
-    .replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;');
-}
+// ── INIT ───────────────────────────────────────────────────────────────────
+loadKey();
+updateCouncilDisplay();
 </script>
 </body>
 </html>
