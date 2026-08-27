@@ -15,9 +15,16 @@
   --radius: 12px; --font-ui: 'Syne', sans-serif; --font-code: 'JetBrains Mono', monospace;
 }
 body { background: var(--bg); color: var(--text); font-family: var(--font-ui); min-height: 100vh; display: flex; flex-direction: column; }
+button, select, textarea, input { font: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* HEADER */
-header { padding: 1.25rem 2rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 1rem; background: var(--bg2); }
+header { padding: 1.25rem 2rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 1rem; background: var(--bg2); position: relative; z-index: 50; }
+.menu-btn {
+  display: none; width: 36px; height: 36px; align-items: center; justify-content: center;
+  background: var(--bg3); border: 1px solid var(--border-hi); border-radius: 8px;
+  color: var(--text); cursor: pointer; flex-shrink: 0;
+}
 .logo-mark { display: flex; gap: 3px; align-items: flex-end; }
 .logo-mark span { display: block; width: 4px; border-radius: 2px; background: var(--accent); animation: bar-pulse 1.8s ease-in-out infinite; }
 .logo-mark span:nth-child(1) { height: 12px; animation-delay: 0s; }
@@ -31,10 +38,13 @@ header { padding: 1.25rem 2rem; border-bottom: 1px solid var(--border); display:
 .header-right { margin-left: auto; display: flex; gap: 0.5rem; align-items: center; }
 .pill { font-size: 0.65rem; font-weight: 700; padding: 3px 10px; border-radius: 100px; border: 1px solid var(--border-hi); color: var(--text2); letter-spacing: 0.04em; text-transform: uppercase; }
 .pill.live { border-color: var(--accent2); color: var(--accent2); }
+.pill.idle { border-color: var(--border-hi); color: var(--text3); }
 .pill.or { border-color: var(--accent3); color: var(--accent3); }
+.elapsed { font-size: 0.65rem; color: var(--text3); font-family: var(--font-code); min-width: 3.2rem; text-align: right; }
 
 /* LAYOUT */
 .main { display: flex; flex: 1; overflow: hidden; height: calc(100vh - 65px); }
+.sidebar-backdrop { display: none; }
 
 /* SIDEBAR */
 .sidebar { width: 270px; flex-shrink: 0; border-right: 1px solid var(--border); background: var(--bg2); display: flex; flex-direction: column; overflow-y: auto; }
@@ -53,15 +63,19 @@ header { padding: 1.25rem 2rem; border-bottom: 1px solid var(--border); display:
 .api-key-input::placeholder { color: var(--text3); }
 .api-key-toggle { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text3); cursor: pointer; font-size: 0.75rem; padding: 2px; }
 .api-key-toggle:hover { color: var(--text2); }
-.api-save-btn {
-  margin-top: 6px; width: 100%; background: var(--bg3); border: 1px solid var(--border-hi);
-  border-radius: 6px; color: var(--text2); font-family: var(--font-ui); font-size: 0.72rem;
+.api-actions { display: flex; gap: 6px; margin-top: 6px; }
+.api-save-btn, .api-clear-btn {
+  flex: 1; background: var(--bg3); border: 1px solid var(--border-hi);
+  border-radius: 6px; color: var(--text2); font-size: 0.72rem;
   font-weight: 600; padding: 0.4rem; cursor: pointer; transition: 0.15s;
 }
 .api-save-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.api-clear-btn:hover { border-color: var(--danger); color: var(--danger); }
 .api-status { font-size: 0.65rem; margin-top: 5px; }
 .api-status.ok { color: var(--accent2); }
 .api-status.err { color: var(--danger); }
+.key-help { margin-top: 8px; font-size: 0.65rem; color: var(--text3); }
+.key-help a { color: var(--accent); text-decoration: none; }
 
 /* MODEL SELECTORS */
 .stage-selector { margin-bottom: 0.75rem; }
@@ -73,11 +87,10 @@ header { padding: 1.25rem 2rem; border-bottom: 1px solid var(--border); display:
 .model-select {
   width: 100%; background: var(--bg3); border: 1px solid var(--border-hi);
   border-radius: 8px; color: var(--text); font-family: var(--font-ui); font-size: 0.72rem;
-  padding: 0.5rem 0.75rem; outline: none; cursor: pointer; transition: border-color 0.15s;
+  padding: 0.5rem 1.8rem 0.5rem 0.75rem; outline: none; cursor: pointer; transition: border-color 0.15s;
   appearance: none; -webkit-appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23565d73' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 0.6rem center;
-  padding-right: 1.8rem;
 }
 .model-select:focus { border-color: var(--accent); }
 .model-select option { background: #1a1e2a; color: var(--text); }
@@ -93,6 +106,7 @@ header { padding: 1.25rem 2rem; border-bottom: 1px solid var(--border); display:
 .model-status { width: 6px; height: 6px; border-radius: 50%; background: var(--text3); flex-shrink: 0; }
 .model-status.working { background: var(--accent3); animation: pulse 1s infinite; }
 .model-status.done { background: var(--accent2); box-shadow: 0 0 5px var(--accent2); }
+.model-status.fail { background: var(--danger); }
 @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
 
 /* PIPELINE */
@@ -101,13 +115,15 @@ header { padding: 1.25rem 2rem; border-bottom: 1px solid var(--border); display:
 .stage-row { display: flex; align-items: center; gap: 7px; font-size: 0.7rem; color: var(--text3); }
 .stage-row.active { color: var(--text); }
 .stage-row.complete { color: var(--accent2); }
+.stage-row.fail { color: var(--danger); }
 .stage-num { width: 17px; height: 17px; border-radius: 50%; border: 1px solid currentColor; display: flex; align-items: center; justify-content: center; font-size: 0.58rem; font-weight: 700; flex-shrink: 0; }
 .stage-row.active .stage-num { background: var(--accent); border-color: var(--accent); color: #fff; }
 .stage-row.complete .stage-num { background: var(--accent2); border-color: var(--accent2); color: var(--bg); }
+.stage-row.fail .stage-num { background: var(--danger); border-color: var(--danger); color: #fff; }
 .stage-connector { width: 1px; height: 12px; background: var(--border); margin-left: 7px; }
 
 /* CONTENT */
-.content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.content { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
 
 /* INPUT ZONE */
 .input-zone { padding: 1.25rem 1.75rem; border-bottom: 1px solid var(--border); background: var(--bg2); }
@@ -116,11 +132,21 @@ header { padding: 1.25rem 2rem; border-bottom: 1px solid var(--border); display:
 textarea { flex: 1; background: var(--bg3); border: 1px solid var(--border-hi); border-radius: var(--radius); color: var(--text); font-family: var(--font-code); font-size: 0.8rem; padding: 0.8rem 1rem; resize: vertical; min-height: 76px; line-height: 1.6; outline: none; transition: border-color 0.15s; }
 textarea:focus { border-color: var(--accent); }
 textarea::placeholder { color: var(--text3); }
+.input-actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+.hint { font-size: 0.62rem; color: var(--text3); margin-top: 0.45rem; }
 
-.btn-run { background: var(--accent); border: none; border-radius: var(--radius); color: #fff; font-family: var(--font-ui); font-size: 0.82rem; font-weight: 700; padding: 0 1.4rem; height: 46px; cursor: pointer; white-space: nowrap; transition: opacity 0.15s, transform 0.1s; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.btn-run, .btn-stop {
+  border: none; border-radius: var(--radius); font-size: 0.82rem; font-weight: 700;
+  padding: 0 1.4rem; height: 46px; cursor: pointer; white-space: nowrap;
+  transition: opacity 0.15s, transform 0.1s; display: flex; align-items: center; gap: 8px; justify-content: center;
+}
+.btn-run { background: var(--accent); color: #fff; }
 .btn-run:hover { opacity: 0.85; }
 .btn-run:active { transform: scale(0.97); }
 .btn-run:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+.btn-stop { background: transparent; color: var(--danger); border: 1px solid var(--danger); display: none; }
+.btn-stop.visible { display: flex; }
+.btn-stop:hover { background: rgba(255,90,122,0.12); }
 .spinner { width: 13px; height: 13px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; display: none; }
 .btn-run.loading .spinner { display: block; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -135,7 +161,7 @@ textarea::placeholder { color: var(--text3); }
 /* STAGE BLOCKS */
 .stage-block { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; animation: fadeSlide 0.3s ease; }
 @keyframes fadeSlide { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
-.stage-block-header { display: flex; align-items: center; gap: 0.65rem; padding: 0.8rem 1.1rem; border-bottom: 1px solid var(--border); cursor: pointer; }
+.stage-block-header { display: flex; align-items: center; gap: 0.65rem; padding: 0.8rem 1.1rem; border-bottom: 1px solid var(--border); cursor: pointer; width: 100%; background: none; border-left: none; border-right: none; border-top: none; color: inherit; text-align: left; }
 .stage-block-header:hover { background: var(--bg3); }
 .stage-badge { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 2px 7px; border-radius: 4px; white-space: nowrap; }
 .stage-block-title { font-size: 0.82rem; font-weight: 600; flex: 1; }
@@ -155,27 +181,37 @@ textarea::placeholder { color: var(--text3); }
 .tag.concept { border-color: var(--accent2); color: var(--accent2); }
 
 /* CODERS */
-.coder-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); padding: 0 0 0; margin: 0 -1.1rem; padding-left: 1.1rem; }
+.coder-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin: 0 -1.1rem; padding-left: 1.1rem; overflow-x: auto; }
 .coder-tab { font-size: 0.72rem; font-weight: 600; padding: 0.45rem 0.85rem; border-radius: 6px 6px 0 0; cursor: pointer; color: var(--text3); border: 1px solid transparent; border-bottom: none; background: transparent; transition: 0.15s; margin-bottom: -1px; display: flex; align-items: center; gap: 5px; }
 .coder-tab:hover { color: var(--text2); background: var(--bg3); }
 .coder-tab.active { color: var(--text); background: var(--bg2); border-color: var(--border); }
 .coder-panel { display: none; margin-top: 1rem; }
 .coder-panel.active { display: block; }
+.panel-error { color: var(--danger); font-size: 0.78rem; line-height: 1.6; }
 
 /* CODE */
 .code-wrap { background: var(--bg); border-radius: 8px; border: 1px solid var(--border); overflow: hidden; margin-top: 0.5rem; }
-.code-header { display: flex; align-items: center; justify-content: space-between; padding: 0.45rem 0.8rem; border-bottom: 1px solid var(--border); font-size: 0.68rem; color: var(--text3); }
-.copy-btn { background: transparent; border: 1px solid var(--border); color: var(--text3); border-radius: 4px; font-size: 0.62rem; padding: 2px 7px; cursor: pointer; font-family: var(--font-ui); font-weight: 600; transition: 0.15s; }
-.copy-btn:hover { background: var(--bg3); color: var(--text); }
+.code-header { display: flex; align-items: center; justify-content: space-between; padding: 0.45rem 0.8rem; border-bottom: 1px solid var(--border); font-size: 0.68rem; color: var(--text3); gap: 8px; }
+.code-actions { display: flex; gap: 6px; }
+.copy-btn, .dl-btn { background: transparent; border: 1px solid var(--border); color: var(--text3); border-radius: 4px; font-size: 0.62rem; padding: 2px 7px; cursor: pointer; font-family: var(--font-ui); font-weight: 600; transition: 0.15s; }
+.copy-btn:hover, .dl-btn:hover { background: var(--bg3); color: var(--text); }
 pre { padding: 0.9rem; overflow-x: auto; font-family: var(--font-code); font-size: 0.76rem; line-height: 1.7; color: var(--text); max-height: 360px; white-space: pre-wrap; word-break: break-word; }
 
 .commentary { background: var(--bg3); border-radius: 8px; padding: 0.75rem 0.9rem; border-left: 3px solid var(--accent); font-size: 0.78rem; line-height: 1.7; color: var(--text2); }
+.muted { font-size: 0.75rem; color: var(--text3); }
+.section-label { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); margin-bottom: 0.4rem; }
+.improv-row { display: flex; gap: 8px; font-size: 0.76rem; margin-bottom: 5px; }
+.raw-fallback { margin-top: 0.5rem; font-size: 0.68rem; color: var(--text3); }
+.raw-fallback summary { cursor: pointer; }
+.bug-line { font-size: 0.62rem; color: var(--danger); margin-top: 2px; }
+.strength-line { font-size: 0.62rem; color: var(--text3); margin-top: 3px; }
 
 /* FINAL */
-.scores-row { display: flex; gap: 0.65rem; }
-.score-chip { flex: 1; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 0.6rem 0.8rem; text-align: center; }
+.scores-row { display: flex; gap: 0.65rem; flex-wrap: wrap; }
+.score-chip { flex: 1; min-width: 120px; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 0.6rem 0.8rem; text-align: center; }
 .score-chip-label { font-size: 0.6rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .score-chip-val { font-size: 1.05rem; font-weight: 700; }
+.final-label { margin-top: 1rem; font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
 
 /* STREAM */
 .stream-indicator { display: flex; align-items: center; gap: 0.5rem; font-size: 0.72rem; color: var(--text3); }
@@ -184,237 +220,86 @@ pre { padding: 0.9rem; overflow-x: auto; font-family: var(--font-code); font-siz
 .dots span:nth-child(3) { animation-delay: 0.4s; }
 @keyframes dotbounce { 0%,80%,100%{opacity:0.2} 40%{opacity:1} }
 
+.error-block { border-color: var(--danger); }
+.error-title { color: var(--danger); font-size: 0.85rem; font-weight: 600; }
+.error-hint { color: var(--text3); font-size: 0.73rem; margin-top: 0.5rem; }
+
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 3px; }
+
+@media (max-width: 860px) {
+  header { padding: 1rem 1rem; }
+  .menu-btn { display: flex; }
+  .header-sub { display: none; }
+  .main { height: calc(100vh - 61px); }
+  .sidebar {
+    position: fixed; top: 61px; left: 0; bottom: 0; z-index: 40;
+    transform: translateX(-100%); transition: transform 0.2s ease;
+    box-shadow: 8px 0 24px rgba(0,0,0,0.4);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-backdrop {
+    display: block; position: fixed; inset: 0; top: 61px; background: rgba(0,0,0,0.45);
+    z-index: 30; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .sidebar-backdrop.visible { opacity: 1; pointer-events: auto; }
+  .input-zone, .results-area { padding: 1rem; }
+  .input-row { flex-direction: column; }
+  .input-actions { flex-direction: row; width: 100%; }
+  .btn-run, .btn-stop { flex: 1; }
+  .analyst-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
 </style>
 </head>
 <body>
 
 <header>
-  <div class="logo-mark"><span></span><span></span><span></span><span></span><span></span></div>
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="Open model settings" aria-controls="sidebar" aria-expanded="false">☰</button>
+  <div class="logo-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
   <div>
     <div class="header-title">Coding Council</div>
     <div class="header-sub">5-Model Collaborative AI System</div>
   </div>
   <div class="header-right">
-    <div class="pill live">● Live</div>
+    <div class="elapsed" id="elapsed" hidden></div>
+    <div class="pill idle" id="livePill">Idle</div>
     <div class="pill or" id="orPill">OpenRouter</div>
   </div>
 </header>
 
+<div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
 <div class="main">
-  <aside class="sidebar">
-
-    <!-- API KEY -->
+  <aside class="sidebar" id="sidebar">
     <div class="sidebar-section">
       <div class="sidebar-label">OpenRouter API Key</div>
       <div class="api-key-wrap">
-        <input class="api-key-input" type="password" id="apiKey" placeholder="sk-or-v1-..." autocomplete="off">
-        <button class="api-key-toggle" onclick="toggleKeyVis()" title="Show/hide">👁</button>
+        <input class="api-key-input" type="password" id="apiKey" placeholder="sk-or-v1-..." autocomplete="off" spellcheck="false">
+        <button class="api-key-toggle" id="toggleKeyBtn" type="button" title="Show or hide key" aria-label="Show or hide API key">👁</button>
       </div>
-      <button class="api-save-btn" onclick="saveKey()">Save Key</button>
+      <div class="api-actions">
+        <button class="api-save-btn" id="saveKeyBtn" type="button">Save Key</button>
+        <button class="api-clear-btn" id="clearKeyBtn" type="button">Clear</button>
+      </div>
       <div class="api-status" id="keyStatus"></div>
-      <div style="margin-top:8px;font-size:0.65rem;color:var(--text3)">
-        <a href="https://openrouter.ai/keys" target="_blank" style="color:var(--accent);text-decoration:none">Get a key at openrouter.ai ↗</a>
+      <div class="key-help">
+        <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">Get a key at openrouter.ai ↗</a>
       </div>
     </div>
 
-    <!-- MODEL SELECTORS -->
     <div class="sidebar-section">
       <div class="sidebar-label">Model Selection</div>
-
-      <div class="stage-selector">
-        <div class="stage-sel-header">
-          <div class="stage-dot" style="background:#f7a04b"></div>
-          <span class="stage-sel-label">Stage 1 — Analyzer</span>
-          <span class="stage-sel-role">1 model</span>
-        </div>
-        <select class="model-select" id="sel-analyzer" onchange="updateCouncilDisplay()">
-          <optgroup label="── Anthropic ──">
-            <option value="anthropic/claude-sonnet-4-5">Claude Sonnet 4.5</option>
-            <option value="anthropic/claude-opus-4">Claude Opus 4</option>
-            <option value="anthropic/claude-3-5-haiku">Claude 3.5 Haiku</option>
-          </optgroup>
-          <optgroup label="── OpenAI ──">
-            <option value="openai/gpt-4o">GPT-4o</option>
-            <option value="openai/gpt-4o-mini">GPT-4o Mini</option>
-            <option value="openai/o3-mini">o3 Mini</option>
-          </optgroup>
-          <optgroup label="── Google ──">
-            <option value="google/gemini-2.0-flash-001">Gemini 2.0 Flash</option>
-            <option value="google/gemini-2.5-pro-preview-05-06">Gemini 2.5 Pro</option>
-          </optgroup>
-          <optgroup label="── Meta ──">
-            <option value="meta-llama/llama-3.3-70b-instruct">Llama 3.3 70B</option>
-          </optgroup>
-          <optgroup label="── DeepSeek ──">
-            <option value="deepseek/deepseek-r1">DeepSeek R1</option>
-            <option value="deepseek/deepseek-chat-v3-0324">DeepSeek V3</option>
-          </optgroup>
-          <optgroup label="── Mistral ──">
-            <option value="mistralai/mistral-large">Mistral Large</option>
-          </optgroup>
-        </select>
-      </div>
-
-      <div class="stage-selector">
-        <div class="stage-sel-header">
-          <div class="stage-dot" style="background:#6c63ff"></div>
-          <span class="stage-sel-label">Stage 2 — Coder #1</span>
-          <span class="stage-sel-role">parallel</span>
-        </div>
-        <select class="model-select" id="sel-coder1" onchange="updateCouncilDisplay()">
-          <optgroup label="── OpenAI ──">
-            <option value="openai/gpt-4o" selected>GPT-4o</option>
-            <option value="openai/gpt-4o-mini">GPT-4o Mini</option>
-            <option value="openai/o3-mini">o3 Mini</option>
-            <option value="openai/o4-mini">o4 Mini</option>
-          </optgroup>
-          <optgroup label="── Anthropic ──">
-            <option value="anthropic/claude-sonnet-4-5">Claude Sonnet 4.5</option>
-            <option value="anthropic/claude-opus-4">Claude Opus 4</option>
-            <option value="anthropic/claude-3-5-haiku">Claude 3.5 Haiku</option>
-          </optgroup>
-          <optgroup label="── Google ──">
-            <option value="google/gemini-2.0-flash-001">Gemini 2.0 Flash</option>
-            <option value="google/gemini-2.5-pro-preview-05-06">Gemini 2.5 Pro</option>
-          </optgroup>
-          <optgroup label="── Meta ──">
-            <option value="meta-llama/llama-3.3-70b-instruct">Llama 3.3 70B</option>
-            <option value="meta-llama/llama-4-maverick">Llama 4 Maverick</option>
-          </optgroup>
-          <optgroup label="── DeepSeek ──">
-            <option value="deepseek/deepseek-r1">DeepSeek R1</option>
-            <option value="deepseek/deepseek-chat-v3-0324">DeepSeek V3</option>
-          </optgroup>
-          <optgroup label="── Mistral ──">
-            <option value="mistralai/codestral-2501">Codestral 2501</option>
-            <option value="mistralai/mistral-large">Mistral Large</option>
-          </optgroup>
-          <optgroup label="── Qwen ──">
-            <option value="qwen/qwen-2.5-coder-32b-instruct">Qwen 2.5 Coder 32B</option>
-          </optgroup>
-        </select>
-      </div>
-
-      <div class="stage-selector">
-        <div class="stage-sel-header">
-          <div class="stage-dot" style="background:#4de9c2"></div>
-          <span class="stage-sel-label">Stage 2 — Coder #2</span>
-          <span class="stage-sel-role">parallel</span>
-        </div>
-        <select class="model-select" id="sel-coder2" onchange="updateCouncilDisplay()">
-          <optgroup label="── Google ──">
-            <option value="google/gemini-2.5-pro-preview-05-06" selected>Gemini 2.5 Pro</option>
-            <option value="google/gemini-2.0-flash-001">Gemini 2.0 Flash</option>
-          </optgroup>
-          <optgroup label="── OpenAI ──">
-            <option value="openai/gpt-4o">GPT-4o</option>
-            <option value="openai/gpt-4o-mini">GPT-4o Mini</option>
-            <option value="openai/o3-mini">o3 Mini</option>
-            <option value="openai/o4-mini">o4 Mini</option>
-          </optgroup>
-          <optgroup label="── Anthropic ──">
-            <option value="anthropic/claude-sonnet-4-5">Claude Sonnet 4.5</option>
-            <option value="anthropic/claude-opus-4">Claude Opus 4</option>
-          </optgroup>
-          <optgroup label="── Meta ──">
-            <option value="meta-llama/llama-3.3-70b-instruct">Llama 3.3 70B</option>
-            <option value="meta-llama/llama-4-maverick">Llama 4 Maverick</option>
-          </optgroup>
-          <optgroup label="── DeepSeek ──">
-            <option value="deepseek/deepseek-r1">DeepSeek R1</option>
-            <option value="deepseek/deepseek-chat-v3-0324">DeepSeek V3</option>
-          </optgroup>
-          <optgroup label="── Mistral ──">
-            <option value="mistralai/codestral-2501">Codestral 2501</option>
-            <option value="mistralai/mistral-large">Mistral Large</option>
-          </optgroup>
-          <optgroup label="── Qwen ──">
-            <option value="qwen/qwen-2.5-coder-32b-instruct">Qwen 2.5 Coder 32B</option>
-          </optgroup>
-        </select>
-      </div>
-
-      <div class="stage-selector">
-        <div class="stage-sel-header">
-          <div class="stage-dot" style="background:#ff5a7a"></div>
-          <span class="stage-sel-label">Stage 2 — Coder #3</span>
-          <span class="stage-sel-role">parallel</span>
-        </div>
-        <select class="model-select" id="sel-coder3" onchange="updateCouncilDisplay()">
-          <optgroup label="── DeepSeek ──">
-            <option value="deepseek/deepseek-r1" selected>DeepSeek R1</option>
-            <option value="deepseek/deepseek-chat-v3-0324">DeepSeek V3</option>
-          </optgroup>
-          <optgroup label="── OpenAI ──">
-            <option value="openai/gpt-4o">GPT-4o</option>
-            <option value="openai/gpt-4o-mini">GPT-4o Mini</option>
-            <option value="openai/o3-mini">o3 Mini</option>
-            <option value="openai/o4-mini">o4 Mini</option>
-          </optgroup>
-          <optgroup label="── Anthropic ──">
-            <option value="anthropic/claude-sonnet-4-5">Claude Sonnet 4.5</option>
-            <option value="anthropic/claude-opus-4">Claude Opus 4</option>
-          </optgroup>
-          <optgroup label="── Google ──">
-            <option value="google/gemini-2.0-flash-001">Gemini 2.0 Flash</option>
-            <option value="google/gemini-2.5-pro-preview-05-06">Gemini 2.5 Pro</option>
-          </optgroup>
-          <optgroup label="── Meta ──">
-            <option value="meta-llama/llama-3.3-70b-instruct">Llama 3.3 70B</option>
-            <option value="meta-llama/llama-4-maverick">Llama 4 Maverick</option>
-          </optgroup>
-          <optgroup label="── Mistral ──">
-            <option value="mistralai/codestral-2501">Codestral 2501</option>
-          </optgroup>
-          <optgroup label="── Qwen ──">
-            <option value="qwen/qwen-2.5-coder-32b-instruct">Qwen 2.5 Coder 32B</option>
-          </optgroup>
-        </select>
-      </div>
-
-      <div class="stage-selector" style="margin-bottom:0">
-        <div class="stage-sel-header">
-          <div class="stage-dot" style="background:#c792ea"></div>
-          <span class="stage-sel-label">Stage 3 — Chairman</span>
-          <span class="stage-sel-role">debugger</span>
-        </div>
-        <select class="model-select" id="sel-chairman" onchange="updateCouncilDisplay()">
-          <optgroup label="── Anthropic ──">
-            <option value="anthropic/claude-opus-4" selected>Claude Opus 4</option>
-            <option value="anthropic/claude-sonnet-4-5">Claude Sonnet 4.5</option>
-          </optgroup>
-          <optgroup label="── OpenAI ──">
-            <option value="openai/gpt-4o">GPT-4o</option>
-            <option value="openai/o3-mini">o3 Mini</option>
-            <option value="openai/o4-mini">o4 Mini</option>
-          </optgroup>
-          <optgroup label="── Google ──">
-            <option value="google/gemini-2.5-pro-preview-05-06">Gemini 2.5 Pro</option>
-            <option value="google/gemini-2.0-flash-001">Gemini 2.0 Flash</option>
-          </optgroup>
-          <optgroup label="── DeepSeek ──">
-            <option value="deepseek/deepseek-r1">DeepSeek R1</option>
-          </optgroup>
-          <optgroup label="── Meta ──">
-            <option value="meta-llama/llama-3.3-70b-instruct">Llama 3.3 70B</option>
-          </optgroup>
-          <optgroup label="── Mistral ──">
-            <option value="mistralai/mistral-large">Mistral Large</option>
-          </optgroup>
-        </select>
-      </div>
+      <div id="modelSelectors"></div>
     </div>
 
-    <!-- ACTIVE COUNCIL -->
     <div class="sidebar-section">
       <div class="sidebar-label">Active Council</div>
       <div id="councilDisplay"></div>
     </div>
 
-    <!-- PIPELINE -->
     <div class="pipeline">
       <div class="sidebar-label">Pipeline</div>
       <div class="pipeline-stages">
@@ -431,16 +316,20 @@ pre { padding: 0.9rem; overflow-x: auto; font-family: var(--font-code); font-siz
 
   <div class="content">
     <div class="input-zone">
-      <label>Your coding task</label>
+      <label for="prompt">Your coding task</label>
       <div class="input-row">
         <textarea id="prompt" placeholder="e.g. Build a Python function that takes a list of URLs, fetches them concurrently, and returns a dict of {url: status_code}. Handle timeouts and retries."></textarea>
-        <button class="btn-run" id="runBtn" onclick="runCouncil()">
-          <div class="spinner"></div>
-          <span>Run Council</span>
-        </button>
+        <div class="input-actions">
+          <button class="btn-run" id="runBtn" type="button">
+            <div class="spinner" aria-hidden="true"></div>
+            <span>Run Council</span>
+          </button>
+          <button class="btn-stop" id="stopBtn" type="button">Stop</button>
+        </div>
       </div>
+      <div class="hint">Ctrl/⌘ + Enter to run</div>
     </div>
-    <div class="results-area" id="results">
+    <div class="results-area" id="results" aria-live="polite">
       <div class="empty-state" id="emptyState">
         <div class="empty-icon">⌘</div>
         <div class="empty-title">Council is ready</div>
@@ -452,350 +341,698 @@ pre { padding: 0.9rem; overflow-x: auto; font-family: var(--font-code); font-siz
 
 <script>
 const OR_API = "https://openrouter.ai/api/v1/chat/completions";
+const REQUEST_TIMEOUT_MS = 120000;
+const STORAGE_KEY = "or_key";
+const STORAGE_MODELS = "cc_models";
 
-// ── LABEL MAP ──────────────────────────────────────────────────────────────
-const MODEL_LABELS = {
-  "anthropic/claude-sonnet-4-5": "Claude Sonnet 4.5",
-  "anthropic/claude-opus-4": "Claude Opus 4",
-  "anthropic/claude-3-5-haiku": "Claude 3.5 Haiku",
-  "openai/gpt-4o": "GPT-4o",
-  "openai/gpt-4o-mini": "GPT-4o Mini",
-  "openai/o3-mini": "o3 Mini",
-  "openai/o4-mini": "o4 Mini",
-  "google/gemini-2.0-flash-001": "Gemini 2.0 Flash",
-  "google/gemini-2.5-pro-preview-05-06": "Gemini 2.5 Pro",
-  "meta-llama/llama-3.3-70b-instruct": "Llama 3.3 70B",
-  "meta-llama/llama-4-maverick": "Llama 4 Maverick",
-  "deepseek/deepseek-r1": "DeepSeek R1",
-  "deepseek/deepseek-chat-v3-0324": "DeepSeek V3",
-  "mistralai/codestral-2501": "Codestral 2501",
-  "mistralai/mistral-large": "Mistral Large",
-  "qwen/qwen-2.5-coder-32b-instruct": "Qwen 2.5 Coder",
+const MODEL_GROUPS = [
+  { label: "Anthropic", models: [
+    ["anthropic/claude-sonnet-4-5", "Claude Sonnet 4.5"],
+    ["anthropic/claude-opus-4", "Claude Opus 4"],
+    ["anthropic/claude-3-5-haiku", "Claude 3.5 Haiku"],
+  ]},
+  { label: "OpenAI", models: [
+    ["openai/gpt-4o", "GPT-4o"],
+    ["openai/gpt-4o-mini", "GPT-4o Mini"],
+    ["openai/o3-mini", "o3 Mini"],
+    ["openai/o4-mini", "o4 Mini"],
+  ]},
+  { label: "Google", models: [
+    ["google/gemini-2.0-flash-001", "Gemini 2.0 Flash"],
+    ["google/gemini-2.5-pro-preview-05-06", "Gemini 2.5 Pro"],
+  ]},
+  { label: "Meta", models: [
+    ["meta-llama/llama-3.3-70b-instruct", "Llama 3.3 70B"],
+    ["meta-llama/llama-4-maverick", "Llama 4 Maverick"],
+  ]},
+  { label: "DeepSeek", models: [
+    ["deepseek/deepseek-r1", "DeepSeek R1"],
+    ["deepseek/deepseek-chat-v3-0324", "DeepSeek V3"],
+  ]},
+  { label: "Mistral", models: [
+    ["mistralai/codestral-2501", "Codestral 2501"],
+    ["mistralai/mistral-large", "Mistral Large"],
+  ]},
+  { label: "Qwen", models: [
+    ["qwen/qwen-2.5-coder-32b-instruct", "Qwen 2.5 Coder 32B"],
+  ]},
+];
+
+const MODEL_LABELS = Object.fromEntries(MODEL_GROUPS.flatMap(g => g.models));
+
+const STAGES = [
+  { id: "analyzer", sel: "sel-analyzer", label: "Stage 1 — Analyzer", role: "1 model", color: "#f7a04b", icon: "🧠 Analyzer", defaultModel: "anthropic/claude-sonnet-4-5" },
+  { id: "coder1",   sel: "sel-coder1",   label: "Stage 2 — Coder #1",  role: "parallel", color: "#6c63ff", icon: "⚡ Coder #1",  defaultModel: "openai/gpt-4o" },
+  { id: "coder2",   sel: "sel-coder2",   label: "Stage 2 — Coder #2",  role: "parallel", color: "#4de9c2", icon: "⚡ Coder #2",  defaultModel: "google/gemini-2.5-pro-preview-05-06" },
+  { id: "coder3",   sel: "sel-coder3",   label: "Stage 2 — Coder #3",  role: "parallel", color: "#ff5a7a", icon: "⚡ Coder #3",  defaultModel: "deepseek/deepseek-r1" },
+  { id: "chairman", sel: "sel-chairman", label: "Stage 3 — Chairman",  role: "debugger", color: "#c792ea", icon: "🔬 Chairman", defaultModel: "anthropic/claude-opus-4" },
+];
+
+const CODER_STYLES = [
+  "clean, well-documented code with type hints and docstrings",
+  "performance-optimized code with detailed inline comments",
+  "robust, defensive code with comprehensive error handling and edge case coverage",
+];
+
+const LANG_EXT = {
+  python: "py", javascript: "js", typescript: "ts", tsx: "tsx", jsx: "jsx",
+  go: "go", rust: "rs", java: "java", c: "c", cpp: "cpp", "c++": "cpp",
+  csharp: "cs", "c#": "cs", ruby: "rb", php: "php", swift: "swift",
+  kotlin: "kt", sql: "sql", html: "html", css: "css", shell: "sh", bash: "sh",
 };
-function label(id) { return MODEL_LABELS[id] || id.split('/')[1] || id; }
 
-// ── KEY MANAGEMENT ─────────────────────────────────────────────────────────
+let runAbort = null;
+let elapsedTimer = null;
+let running = false;
+
+function label(id) {
+  return MODEL_LABELS[id] || (id.split("/")[1] || id);
+}
+
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function lsGet(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+function lsSet(key, value) {
+  try { localStorage.setItem(key, value); } catch { /* private mode */ }
+}
+function lsDel(key) {
+  try { localStorage.removeItem(key); } catch { /* private mode */ }
+}
+
+function optionHtml(selected) {
+  return MODEL_GROUPS.map(g =>
+    `<optgroup label="── ${escHtml(g.label)} ──">${g.models.map(([id, name]) =>
+      `<option value="${escHtml(id)}"${id === selected ? " selected" : ""}>${escHtml(name)}</option>`
+    ).join("")}</optgroup>`
+  ).join("");
+}
+
+function renderModelSelectors() {
+  const saved = (() => {
+    try { return JSON.parse(lsGet(STORAGE_MODELS) || "null"); } catch { return null; }
+  })();
+  document.getElementById("modelSelectors").innerHTML = STAGES.map((s, i) => {
+    const chosen = (Array.isArray(saved) && saved[i]) || s.defaultModel;
+    return `
+      <div class="stage-selector">
+        <div class="stage-sel-header">
+          <div class="stage-dot" style="background:${s.color}"></div>
+          <span class="stage-sel-label">${escHtml(s.label)}</span>
+          <span class="stage-sel-role">${escHtml(s.role)}</span>
+        </div>
+        <select class="model-select" id="${s.sel}" aria-label="${escHtml(s.label)}">
+          ${optionHtml(chosen)}
+        </select>
+      </div>`;
+  }).join("");
+}
+
+function getSelectedModels() {
+  return STAGES.map(s => document.getElementById(s.sel).value);
+}
+
+function saveModelPrefs() {
+  lsSet(STORAGE_MODELS, JSON.stringify(getSelectedModels()));
+}
+
+function updateCouncilDisplay() {
+  const models = getSelectedModels();
+  document.getElementById("councilDisplay").innerHTML = models.map((m, i) => `
+    <div class="model-item">
+      <div class="model-dot-sm" style="background:${STAGES[i].color}"></div>
+      <div class="model-info">
+        <div class="model-name">${escHtml(label(m))}</div>
+        <div class="model-role-sm">${escHtml(STAGES[i].icon)}</div>
+      </div>
+      <div class="model-status" id="status-${i}"></div>
+    </div>
+  `).join("");
+}
+
+function setStatus(idx, state) {
+  const el = document.getElementById(`status-${idx}`);
+  if (el) el.className = `model-status ${state || ""}`;
+}
+function setPipe(idx, state) {
+  const el = document.getElementById(`pipe-${idx}`);
+  if (el) el.className = `stage-row ${state || ""}`;
+}
+function resetPipeline() {
+  for (let i = 0; i < 4; i++) setPipe(i, "");
+  for (let i = 0; i < 5; i++) setStatus(i, "");
+}
+
+function setRunningUi(isRunning) {
+  running = isRunning;
+  const btn = document.getElementById("runBtn");
+  const stop = document.getElementById("stopBtn");
+  const pill = document.getElementById("livePill");
+  btn.disabled = isRunning;
+  btn.classList.toggle("loading", isRunning);
+  btn.querySelector("span").textContent = isRunning ? "Running..." : "Run Council";
+  stop.classList.toggle("visible", isRunning);
+  pill.textContent = isRunning ? "Running" : "Idle";
+  pill.className = `pill ${isRunning ? "live" : "idle"}`;
+}
+
+function startElapsed() {
+  const el = document.getElementById("elapsed");
+  const start = Date.now();
+  el.hidden = false;
+  const tick = () => {
+    const s = Math.floor((Date.now() - start) / 1000);
+    el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  };
+  tick();
+  elapsedTimer = setInterval(tick, 1000);
+  return start;
+}
+function stopElapsed() {
+  if (elapsedTimer) { clearInterval(elapsedTimer); elapsedTimer = null; }
+}
+
 function saveKey() {
   const k = document.getElementById("apiKey").value.trim();
   if (!k) { setKeyStatus("Enter a key first", false); return; }
-  try { localStorage.setItem("or_key", k); } catch(e) {}
-  setKeyStatus("✓ Key saved", true);
+  lsSet(STORAGE_KEY, k);
+  setKeyStatus("✓ Key saved in this browser", true);
   document.getElementById("orPill").textContent = "OpenRouter ✓";
 }
+function clearKey() {
+  document.getElementById("apiKey").value = "";
+  lsDel(STORAGE_KEY);
+  setKeyStatus("Key cleared", true);
+  document.getElementById("orPill").textContent = "OpenRouter";
+}
 function loadKey() {
-  try {
-    const k = localStorage.getItem("or_key");
-    if (k) { document.getElementById("apiKey").value = k; setKeyStatus("✓ Key loaded", true); document.getElementById("orPill").textContent = "OpenRouter ✓"; }
-  } catch(e) {}
+  const k = lsGet(STORAGE_KEY);
+  if (k) {
+    document.getElementById("apiKey").value = k;
+    setKeyStatus("✓ Key loaded", true);
+    document.getElementById("orPill").textContent = "OpenRouter ✓";
+  }
 }
 function getKey() {
-  return document.getElementById("apiKey").value.trim() || (()=>{ try { return localStorage.getItem("or_key")||""; } catch(e){return "";} })();
+  return document.getElementById("apiKey").value.trim() || lsGet(STORAGE_KEY) || "";
 }
 function setKeyStatus(msg, ok) {
   const el = document.getElementById("keyStatus");
-  el.textContent = msg; el.className = "api-status " + (ok ? "ok" : "err");
+  el.textContent = msg;
+  el.className = "api-status " + (ok ? "ok" : "err");
 }
 function toggleKeyVis() {
   const inp = document.getElementById("apiKey");
   inp.type = inp.type === "password" ? "text" : "password";
 }
 
-// ── COUNCIL DISPLAY ────────────────────────────────────────────────────────
-const STAGE_COLORS = ["#f7a04b","#6c63ff","#4de9c2","#ff5a7a","#c792ea"];
-const STAGE_ROLES  = ["🧠 Analyzer","⚡ Coder #1","⚡ Coder #2","⚡ Coder #3","🔬 Chairman"];
-const SEL_IDS      = ["sel-analyzer","sel-coder1","sel-coder2","sel-coder3","sel-chairman"];
-
-function getSelectedModels() {
-  return SEL_IDS.map(id => document.getElementById(id).value);
+function setSidebarOpen(open) {
+  document.getElementById("sidebar").classList.toggle("open", open);
+  const backdrop = document.getElementById("sidebarBackdrop");
+  backdrop.hidden = !open;
+  backdrop.classList.toggle("visible", open);
+  document.getElementById("menuBtn").setAttribute("aria-expanded", String(open));
 }
 
-function updateCouncilDisplay() {
-  const models = getSelectedModels();
-  const html = models.map((m, i) => `
-    <div class="model-item">
-      <div class="model-dot-sm" style="background:${STAGE_COLORS[i]}"></div>
-      <div class="model-info">
-        <div class="model-name">${label(m)}</div>
-        <div class="model-role-sm">${STAGE_ROLES[i]}</div>
-      </div>
-      <div class="model-status" id="status-${i}"></div>
-    </div>
-  `).join('');
-  document.getElementById("councilDisplay").innerHTML = html;
-}
-
-// ── PIPELINE ───────────────────────────────────────────────────────────────
-function setStatus(idx, state) {
-  const el = document.getElementById(`status-${idx}`);
-  if (el) el.className = `model-status ${state}`;
-}
-function setPipe(idx, state) {
-  const el = document.getElementById(`pipe-${idx}`);
-  if (el) el.className = `stage-row ${state}`;
-}
-function resetPipeline() {
-  for (let i=0;i<4;i++) setPipe(i,"");
-  for (let i=0;i<5;i++) setStatus(i,"");
-}
-
-// ── API CALL ───────────────────────────────────────────────────────────────
-async function callModel(modelId, systemPrompt, userMsg) {
-  const key = getKey();
-  if (!key) throw new Error("No OpenRouter API key found. Please add one in the sidebar.");
-  const resp = await fetch(OR_API, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${key}`,
-      "HTTP-Referer": "https://versatileaisolutions.com",
-      "X-Title": "Coding Council"
-    },
-    body: JSON.stringify({
-      model: modelId,
-      max_tokens: 2000,
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: userMsg }
-      ]
-    })
-  });
-  const data = await resp.json();
-  if (data.error) throw new Error(`[${modelId}] ${data.error.message}`);
-  if (!data.choices?.[0]?.message?.content) throw new Error(`[${modelId}] Empty response`);
-  return data.choices[0].message.content;
-}
-
-// ── HELPERS ────────────────────────────────────────────────────────────────
 function clearResults() { document.getElementById("results").innerHTML = ""; }
 function addBlock(html) {
   const r = document.getElementById("results");
-  const d = document.createElement("div"); d.innerHTML = html;
-  r.appendChild(d.firstElementChild);
-}
-function copyCode(btn) {
-  const pre = btn.closest('.code-wrap').querySelector('pre');
-  navigator.clipboard.writeText(pre.textContent).then(() => {
-    btn.textContent = "Copied!"; setTimeout(() => btn.textContent = "Copy", 1500);
-  });
-}
-function toggleBlock(header) { header.closest('.stage-block').classList.toggle('collapsed'); }
-function switchTab(el, panelId) {
-  el.closest('.coder-panels-wrap').querySelectorAll('.coder-tab').forEach(t => t.classList.remove('active'));
-  el.classList.add('active');
-  el.closest('.coder-panels-wrap').querySelectorAll('.coder-panel').forEach(p => p.classList.remove('active'));
-  document.getElementById(panelId).classList.add('active');
-}
-function escHtml(str) {
-  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-}
-function scoreColor(n) {
-  if (n >= 85) return "var(--accent2)"; if (n >= 75) return "var(--accent)"; return "var(--text2)";
-}
-function parseJSON(raw, fallback) {
-  try { return JSON.parse(raw.replace(/```json|```/g,"").trim()); } catch { return fallback; }
+  const d = document.createElement("div");
+  d.innerHTML = html;
+  if (d.firstElementChild) r.appendChild(d.firstElementChild);
 }
 
-// ── MAIN RUN ───────────────────────────────────────────────────────────────
-async function runCouncil() {
-  const prompt = document.getElementById("prompt").value.trim();
-  if (!prompt) return;
+function streamHtml(text) {
+  return `<div class="stream-indicator"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><span>${escHtml(text)}</span></div>`;
+}
+function removeStream(blockId) {
+  document.querySelector(`#${blockId} .stream-indicator`)?.remove();
+}
+
+function errorHtml(message, hint) {
+  return `
+    <div class="error-title">Error: ${escHtml(message)}</div>
+    ${hint ? `<div class="error-hint">${escHtml(hint)}</div>` : ""}`;
+}
+
+function showInlineError(bodyId, message, hint) {
+  const el = document.getElementById(bodyId);
+  if (el) {
+    el.innerHTML = errorHtml(message, hint);
+    return;
+  }
+  addBlock(`
+    <div class="stage-block error-block">
+      <div class="stage-block-body">${errorHtml(message, hint)}</div>
+    </div>`);
+}
+
+function scoreColor(n) {
+  const score = Number(n);
+  if (score >= 85) return "var(--accent2)";
+  if (score >= 75) return "var(--accent)";
+  return "var(--text2)";
+}
+
+function extractJSON(raw) {
+  if (!raw) return null;
+  const cleaned = String(raw).replace(/```(?:json)?/gi, "").trim();
+  try { return JSON.parse(cleaned); } catch { /* continue */ }
+  const start = cleaned.indexOf("{");
+  const end = cleaned.lastIndexOf("}");
+  if (start !== -1 && end > start) {
+    try { return JSON.parse(cleaned.slice(start, end + 1)); } catch { /* continue */ }
+  }
+  return null;
+}
+
+function parseJSON(raw, fallback) {
+  return extractJSON(raw) || fallback;
+}
+
+function langExt(language) {
+  const key = String(language || "txt").toLowerCase().replace(/\s+/g, "");
+  return LANG_EXT[key] || "txt";
+}
+
+function codeBlock(language, code, filename) {
+  return `
+    <div class="code-wrap">
+      <div class="code-header">
+        <span>${escHtml(language)}</span>
+        <div class="code-actions">
+          <button class="copy-btn" type="button" data-action="copy">Copy</button>
+          <button class="dl-btn" type="button" data-action="download" data-filename="${escHtml(filename)}">Download</button>
+        </div>
+      </div>
+      <pre>${escHtml(code || "")}</pre>
+    </div>`;
+}
+
+function copyFromButton(btn) {
+  const pre = btn.closest(".code-wrap")?.querySelector("pre");
+  if (!pre) return;
+  navigator.clipboard.writeText(pre.textContent).then(() => {
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = "Copy"; }, 1500);
+  }).catch(() => {
+    btn.textContent = "Failed";
+    setTimeout(() => { btn.textContent = "Copy"; }, 1500);
+  });
+}
+
+function downloadFromButton(btn) {
+  const pre = btn.closest(".code-wrap")?.querySelector("pre");
+  if (!pre) return;
+  const blob = new Blob([pre.textContent], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = btn.dataset.filename || "solution.txt";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function tagsHtml(items, cls) {
+  return (Array.isArray(items) ? items : []).map(item =>
+    `<span class="tag${cls ? " " + cls : ""}">${escHtml(item)}</span>`
+  ).join("");
+}
+
+async function callModel(modelId, systemPrompt, userMsg, { maxTokens = 4000, temperature = 0.3 } = {}) {
   const key = getKey();
-  if (!key) { setKeyStatus("API key required to run", false); return; }
+  if (!key) throw new Error("No OpenRouter API key found. Please add one in the sidebar.");
+
+  let lastError;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (runAbort?.signal.aborted) throw new DOMException("Run cancelled", "AbortError");
+
+    const timeoutCtrl = new AbortController();
+    const timer = setTimeout(() => timeoutCtrl.abort(), REQUEST_TIMEOUT_MS);
+    const onParentAbort = () => timeoutCtrl.abort();
+    runAbort?.signal.addEventListener("abort", onParentAbort);
+
+    try {
+      const resp = await fetch(OR_API, {
+        method: "POST",
+        signal: timeoutCtrl.signal,
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${key}`,
+          "HTTP-Referer": window.location.origin || "https://localhost",
+          "X-Title": "Coding Council",
+        },
+        body: JSON.stringify({
+          model: modelId,
+          max_tokens: maxTokens,
+          temperature,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userMsg },
+          ],
+        }),
+      });
+
+      const data = await resp.json().catch(() => ({}));
+      if (resp.status === 429 && attempt === 0) {
+        await sleep(1500);
+        continue;
+      }
+      if (!resp.ok || data.error) {
+        const msg = data.error?.message || data.message || `HTTP ${resp.status}`;
+        throw new Error(`[${label(modelId)}] ${msg}`);
+      }
+      const content = data.choices?.[0]?.message?.content;
+      if (!content) throw new Error(`[${label(modelId)}] Empty response`);
+      return content;
+    } catch (err) {
+      if (err.name === "AbortError") {
+        if (runAbort?.signal.aborted) throw new DOMException("Run cancelled", "AbortError");
+        throw new Error(`[${label(modelId)}] Request timed out after ${REQUEST_TIMEOUT_MS / 1000}s`);
+      }
+      lastError = err;
+      if (attempt === 0 && /429|rate limit/i.test(err.message || "")) {
+        await sleep(1500);
+        continue;
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+      runAbort?.signal.removeEventListener("abort", onParentAbort);
+    }
+  }
+  throw lastError;
+}
+
+async function runCouncil() {
+  if (running) return;
+  const prompt = document.getElementById("prompt").value.trim();
+  if (!prompt) {
+    document.getElementById("prompt").focus();
+    return;
+  }
+  if (!getKey()) {
+    setKeyStatus("API key required to run", false);
+    setSidebarOpen(true);
+    document.getElementById("apiKey").focus();
+    return;
+  }
 
   const models = getSelectedModels();
   const [analyzerModel, coder1Model, coder2Model, coder3Model, chairModel] = models;
   const coderModels = [coder1Model, coder2Model, coder3Model];
 
-  const btn = document.getElementById("runBtn");
-  btn.disabled = true; btn.classList.add("loading");
-  btn.querySelector("span").textContent = "Running...";
-  resetPipeline(); clearResults();
+  runAbort = new AbortController();
+  setRunningUi(true);
+  resetPipeline();
+  clearResults();
+  startElapsed();
+
+  const cancelHint = "Stopped. Earlier stages are kept when available.";
+  const apiHint = "Check your OpenRouter API key and that the selected models are available on your account.";
 
   try {
-    // ── STAGE 1: ANALYZE ──────────────────────────────────────────────────
-    setPipe(0, "active"); setStatus(0, "working");
+    setPipe(0, "active");
+    setStatus(0, "working");
 
     addBlock(`
       <div class="stage-block" id="analyzerBlock">
-        <div class="stage-block-header" onclick="toggleBlock(this)">
+        <button class="stage-block-header" type="button" data-action="toggle">
           <span class="stage-badge" style="background:rgba(247,160,75,0.15);color:#f7a04b">Stage 1</span>
-          <span class="stage-block-title">Analyzer — ${label(analyzerModel)}</span>
-          <div class="stream-indicator"><div class="dots"><span></span><span></span><span></span></div><span>Analyzing...</span></div>
+          <span class="stage-block-title">Analyzer — ${escHtml(label(analyzerModel))}</span>
+          ${streamHtml("Analyzing...")}
           <span class="collapse-icon">▾</span>
-        </div>
-        <div class="stage-block-body" id="analyzerBody"><div style="font-size:.75rem;color:var(--text3)">Parsing requirements...</div></div>
+        </button>
+        <div class="stage-block-body" id="analyzerBody"><div class="muted">Parsing requirements...</div></div>
       </div>`);
 
     const analyzeSystem = `You are a senior software architect. Analyze the user's coding request and respond ONLY with a valid JSON object (no markdown fences, no extra text):
 {"language":"string","task_type":"string","complexity":"low|medium|high","key_concepts":["string"],"edge_cases":["string"],"requirements":["string"],"suggested_approach":"2-3 sentence strategy"}`;
 
-    const analysisRaw = await callModel(analyzerModel, analyzeSystem, prompt);
+    const analysisRaw = await callModel(analyzerModel, analyzeSystem, prompt, { maxTokens: 2000, temperature: 0.2 });
     const analysis = parseJSON(analysisRaw, {
-      language:"Python",task_type:"Function",complexity:"medium",
-      key_concepts:["logic"],edge_cases:["edge cases"],
-      requirements:["clean code"],suggested_approach: analysisRaw.slice(0,200)
+      language: "Python",
+      task_type: "Function",
+      complexity: "medium",
+      key_concepts: ["logic"],
+      edge_cases: ["edge cases"],
+      requirements: ["clean code"],
+      suggested_approach: analysisRaw.slice(0, 280),
+      _raw: true,
     });
 
-    setPipe(0,"complete"); setStatus(0,"done");
+    setPipe(0, "complete");
+    setStatus(0, "done");
     document.getElementById("analyzerBody").innerHTML = `
       <div class="analyst-grid">
-        <div class="analyst-card"><div class="analyst-card-label">Language</div><div class="analyst-card-val">${analysis.language||'Python'}</div></div>
-        <div class="analyst-card"><div class="analyst-card-label">Task Type</div><div class="analyst-card-val">${analysis.task_type||'Function'}</div></div>
-        <div class="analyst-card"><div class="analyst-card-label">Complexity</div><div class="analyst-card-val" style="text-transform:capitalize">${analysis.complexity||'medium'}</div></div>
-        <div class="analyst-card"><div class="analyst-card-label">Approach</div><div class="analyst-card-val" style="font-size:.73rem">${analysis.suggested_approach||''}</div></div>
-        <div class="analyst-card full"><div class="analyst-card-label">Key Concepts</div><div class="tag-list">${(analysis.key_concepts||[]).map(c=>`<span class="tag concept">${c}</span>`).join('')}</div></div>
-        <div class="analyst-card full"><div class="analyst-card-label">Edge Cases</div><div class="tag-list">${(analysis.edge_cases||[]).map(e=>`<span class="tag">${e}</span>`).join('')}</div></div>
-      </div>`;
-    document.querySelector("#analyzerBlock .stream-indicator").remove();
+        <div class="analyst-card"><div class="analyst-card-label">Language</div><div class="analyst-card-val">${escHtml(analysis.language || "Python")}</div></div>
+        <div class="analyst-card"><div class="analyst-card-label">Task Type</div><div class="analyst-card-val">${escHtml(analysis.task_type || "Function")}</div></div>
+        <div class="analyst-card"><div class="analyst-card-label">Complexity</div><div class="analyst-card-val" style="text-transform:capitalize">${escHtml(analysis.complexity || "medium")}</div></div>
+        <div class="analyst-card"><div class="analyst-card-label">Approach</div><div class="analyst-card-val" style="font-size:.73rem">${escHtml(analysis.suggested_approach || "")}</div></div>
+        <div class="analyst-card full"><div class="analyst-card-label">Key Concepts</div><div class="tag-list">${tagsHtml(analysis.key_concepts, "concept")}</div></div>
+        <div class="analyst-card full"><div class="analyst-card-label">Edge Cases</div><div class="tag-list">${tagsHtml(analysis.edge_cases)}</div></div>
+      </div>
+      ${analysis._raw ? `<details class="raw-fallback"><summary>Could not parse structured analysis — showing fallback</summary><pre>${escHtml(analysisRaw)}</pre></details>` : ""}`;
+    removeStream("analyzerBlock");
 
-    // ── STAGE 2: PARALLEL CODERS ──────────────────────────────────────────
-    setPipe(1,"active"); [1,2,3].forEach(i => setStatus(i,"working"));
-
-    const coderColors = ["#6c63ff","#4de9c2","#ff5a7a"];
-    const coderStyles = [
-      "clean, well-documented code with type hints and docstrings",
-      "performance-optimized code with detailed inline comments",
-      "robust, defensive code with comprehensive error handling and edge case coverage"
-    ];
+    setPipe(1, "active");
+    [1, 2, 3].forEach(i => setStatus(i, "working"));
 
     addBlock(`
       <div class="stage-block" id="codersBlock">
-        <div class="stage-block-header" onclick="toggleBlock(this)">
+        <button class="stage-block-header" type="button" data-action="toggle">
           <span class="stage-badge" style="background:rgba(108,99,255,0.15);color:#6c63ff">Stage 2</span>
-          <span class="stage-block-title">Parallel Coders — ${coderModels.map(m=>label(m)).join(', ')}</span>
-          <div class="stream-indicator"><div class="dots"><span></span><span></span><span></span></div><span>Coding in parallel...</span></div>
+          <span class="stage-block-title">Parallel Coders — ${escHtml(coderModels.map(label).join(", "))}</span>
+          ${streamHtml("Coding in parallel...")}
           <span class="collapse-icon">▾</span>
-        </div>
-        <div class="stage-block-body" id="codersBody"><div style="font-size:.75rem;color:var(--text3)">Dispatching to 3 models simultaneously...</div></div>
+        </button>
+        <div class="stage-block-body" id="codersBody"><div class="muted">Dispatching to 3 models simultaneously...</div></div>
       </div>`);
 
     const coderSystem = (style) => `You are an expert software engineer. Write ${style}. Respond ONLY with a JSON object (no markdown fences):
 {"code":"the full implementation","explanation":"2-3 sentence summary of your approach"}`;
+    const analysisForCoders = { ...analysis };
+    delete analysisForCoders._raw;
+    const coderPrompt = `Analysis: ${JSON.stringify(analysisForCoders)}\n\nOriginal task: ${prompt}\n\nWrite a complete, working implementation.`;
 
-    const coderPrompt = `Analysis: ${JSON.stringify(analysis)}\n\nOriginal task: ${prompt}\n\nWrite a complete, working implementation.`;
-
-    const [r1, r2, r3] = await Promise.all(
-      coderModels.map((m, i) => callModel(m, coderSystem(coderStyles[i]), coderPrompt))
+    const settled = await Promise.allSettled(
+      coderModels.map((m, i) => callModel(m, coderSystem(CODER_STYLES[i]), coderPrompt, { maxTokens: 4000, temperature: 0.4 }))
     );
 
-    const codes = [
-      parseJSON(r1, {code: r1, explanation: "Solution from " + label(coder1Model)}),
-      parseJSON(r2, {code: r2, explanation: "Solution from " + label(coder2Model)}),
-      parseJSON(r3, {code: r3, explanation: "Solution from " + label(coder3Model)}),
-    ];
+    const codes = settled.map((result, i) => {
+      if (result.status === "fulfilled") {
+        setStatus(i + 1, "done");
+        return parseJSON(result.value, {
+          code: result.value,
+          explanation: "Solution from " + label(coderModels[i]),
+        });
+      }
+      setStatus(i + 1, "fail");
+      return { error: result.reason?.message || "Request failed", code: "", explanation: "" };
+    });
 
-    [1,2,3].forEach(i => setStatus(i,"done")); setPipe(1,"complete");
+    const okCodes = codes.filter(c => !c.error && c.code);
+    if (!okCodes.length) throw new Error("All three coders failed. " + (codes[0].error || ""));
+
+    setPipe(1, "complete");
 
     const tabsHtml = coderModels.map((m, i) => `
-      <button class="coder-tab ${i===0?'active':''}" onclick="switchTab(this,'cpanel-${i}')">
-        <span style="width:7px;height:7px;border-radius:50%;background:${coderColors[i]};display:inline-block"></span>
-        ${label(m)}
-      </button>`).join('');
+      <button class="coder-tab ${i === 0 ? "active" : ""}" type="button" data-action="tab" data-panel="cpanel-${i}">
+        <span style="width:7px;height:7px;border-radius:50%;background:${STAGES[i + 1].color};display:inline-block"></span>
+        ${escHtml(label(m))}${codes[i].error ? " · failed" : ""}
+      </button>`).join("");
 
+    const lang = analysis.language || "Python";
     const panelsHtml = codes.map((c, i) => `
-      <div class="coder-panel ${i===0?'active':''}" id="cpanel-${i}">
-        <div class="commentary">${escHtml(c.explanation||'')}</div>
-        <div class="code-wrap">
-          <div class="code-header"><span>${analysis.language||'Python'}</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
-          <pre>${escHtml(c.code||'')}</pre>
-        </div>
-      </div>`).join('');
+      <div class="coder-panel ${i === 0 ? "active" : ""}" id="cpanel-${i}">
+        ${c.error
+          ? `<div class="panel-error">${escHtml(c.error)}</div>`
+          : `<div class="commentary">${escHtml(c.explanation || "")}</div>
+             ${codeBlock(lang, c.code, `coder-${i + 1}.${langExt(lang)}`)}`
+        }
+      </div>`).join("");
 
     document.getElementById("codersBody").innerHTML = `
       <div class="coder-panels-wrap">
-        <div class="coder-tabs">${tabsHtml}</div>
+        <div class="coder-tabs" role="tablist">${tabsHtml}</div>
         <div class="coder-panels">${panelsHtml}</div>
       </div>`;
-    document.querySelector("#codersBlock .stream-indicator").remove();
+    removeStream("codersBlock");
 
-    // ── STAGE 3+4: CHAIRMAN ───────────────────────────────────────────────
-    setPipe(2,"active"); setPipe(3,"active"); setStatus(4,"working");
+    setPipe(2, "active");
+    setPipe(3, "active");
+    setStatus(4, "working");
 
     addBlock(`
       <div class="stage-block" id="finalBlock" style="border-color:var(--accent)">
-        <div class="stage-block-header" onclick="toggleBlock(this)" style="background:rgba(108,99,255,0.07)">
+        <button class="stage-block-header" type="button" data-action="toggle" style="background:rgba(108,99,255,0.07)">
           <span class="stage-badge" style="background:rgba(199,146,234,0.15);color:#c792ea">Stage 3+4</span>
-          <span class="stage-block-title">Chairman — ${label(chairModel)}</span>
-          <div class="stream-indicator"><div class="dots"><span></span><span></span><span></span></div><span>Synthesizing best solution...</span></div>
+          <span class="stage-block-title">Chairman — ${escHtml(label(chairModel))}</span>
+          ${streamHtml("Synthesizing best solution...")}
           <span class="collapse-icon">▾</span>
-        </div>
-        <div class="stage-block-body" id="finalBody"><div style="font-size:.75rem;color:var(--text3)">Reviewing all 3 solutions...</div></div>
+        </button>
+        <div class="stage-block-body" id="finalBody"><div class="muted">Reviewing ${okCodes.length} solution${okCodes.length === 1 ? "" : "s"}...</div></div>
       </div>`);
 
-    const chairSystem = `You are a lead software engineer and code reviewer. You received 3 implementations of the same task.
-1. Score and critique each solution
+    const chairSystem = `You are a lead software engineer and code reviewer. You received implementations of the same task.
+1. Score and critique each successful solution
 2. Synthesize the BEST final implementation
 Respond ONLY with a valid JSON object (no markdown fences):
 {"scores":[{"model":"name","score":85,"strength":"phrase","bug":"phrase or null"}],"verdict":"2-3 sentences on what you combined","final_code":"complete synthesized implementation","improvements":["list","of","changes"]}`;
 
     const chairPrompt = `Original task: ${prompt}
 
-Solution 1 (${label(coder1Model)}):
-${codes[0].code}
+${codes.map((c, i) => {
+  if (c.error) return `Solution ${i + 1} (${label(coderModels[i])}): FAILED — ${c.error}`;
+  return `Solution ${i + 1} (${label(coderModels[i])}):\n${c.code}`;
+}).join("\n\n")}
 
-Solution 2 (${label(coder2Model)}):
-${codes[1].code}
+Review, debug, and produce the best final solution. Ignore failed solutions.`;
 
-Solution 3 (${label(coder3Model)}):
-${codes[2].code}
-
-Review, debug, and produce the best final solution.`;
-
-    const finalRaw = await callModel(chairModel, chairSystem, chairPrompt);
+    const finalRaw = await callModel(chairModel, chairSystem, chairPrompt, { maxTokens: 8000, temperature: 0.2 });
     const final = parseJSON(finalRaw, {
-      scores: coderModels.map((m,i) => ({model:label(m), score:80, strength:"Good implementation", bug:null})),
-      verdict: "Combined the strongest elements from all three solutions.",
-      final_code: codes[0].code,
-      improvements: ["Merged best patterns", "Improved error handling"]
+      scores: coderModels.map((m, i) => ({
+        model: label(m),
+        score: codes[i].error ? 0 : 80,
+        strength: codes[i].error ? "Failed" : "Good implementation",
+        bug: codes[i].error || null,
+      })),
+      verdict: "Combined the strongest elements from the available solutions.",
+      final_code: okCodes[0].code,
+      improvements: ["Merged best patterns", "Improved error handling"],
+      _raw: true,
     });
 
-    // Patch score model names using selected labels
-    if (final.scores) {
-      final.scores.forEach((s, i) => { s.model = label(coderModels[i]) || s.model; });
+    if (Array.isArray(final.scores)) {
+      final.scores.forEach((s, i) => {
+        if (coderModels[i]) s.model = label(coderModels[i]);
+      });
     }
 
-    setPipe(2,"complete"); setPipe(3,"complete"); setStatus(4,"done");
+    setPipe(2, "complete");
+    setPipe(3, "complete");
+    setStatus(4, "done");
 
-    const scoresHtml = (final.scores||[]).map(s => `
+    const scoresHtml = (final.scores || []).map(s => `
       <div class="score-chip">
-        <div class="score-chip-label">${s.model}</div>
-        <div class="score-chip-val" style="color:${scoreColor(s.score)}">${s.score}</div>
-        <div style="font-size:.62rem;color:var(--text3);margin-top:3px">${s.strength||''}</div>
-        ${s.bug?`<div style="font-size:.62rem;color:var(--danger);margin-top:2px">⚠ ${s.bug}</div>`:''}
-      </div>`).join('');
+        <div class="score-chip-label">${escHtml(s.model)}</div>
+        <div class="score-chip-val" style="color:${scoreColor(s.score)}">${escHtml(s.score)}</div>
+        <div class="strength-line">${escHtml(s.strength || "")}</div>
+        ${s.bug ? `<div class="bug-line">⚠ ${escHtml(s.bug)}</div>` : ""}
+      </div>`).join("");
 
-    const improvHtml = (final.improvements||[]).map(imp =>
-      `<div style="display:flex;gap:8px;font-size:.76rem;margin-bottom:5px"><span style="color:var(--accent2)">✓</span><span>${escHtml(imp)}</span></div>`
-    ).join('');
+    const improvHtml = (final.improvements || []).map(imp =>
+      `<div class="improv-row"><span style="color:var(--accent2)">✓</span><span>${escHtml(imp)}</span></div>`
+    ).join("");
 
     document.getElementById("finalBody").innerHTML = `
       <div class="scores-row">${scoresHtml}</div>
-      <div class="commentary">${escHtml(final.verdict||'')}</div>
-      ${improvHtml?`<div style="margin-top:.9rem"><div style="font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:.4rem">Improvements Made</div>${improvHtml}</div>`:''}
-      <div style="margin-top:1rem;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)">★ Final Synthesized Code</div>
+      <div class="commentary">${escHtml(final.verdict || "")}</div>
+      ${improvHtml ? `<div><div class="section-label">Improvements Made</div>${improvHtml}</div>` : ""}
+      <div class="final-label">★ Final Synthesized Code</div>
       <div class="code-wrap" style="border-color:var(--accent);margin-top:.5rem">
-        <div class="code-header"><span>${analysis.language||'Python'} — ${label(chairModel)}'s final output</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
-        <pre>${escHtml(final.final_code||'')}</pre>
-      </div>`;
-    document.querySelector("#finalBlock .stream-indicator").remove();
-
-  } catch(err) {
-    clearResults();
-    addBlock(`
-      <div class="stage-block" style="border-color:var(--danger)">
-        <div class="stage-block-body">
-          <div style="color:var(--danger);font-size:.85rem;font-weight:600">Error: ${escHtml(err.message)}</div>
-          <div style="color:var(--text3);font-size:.73rem;margin-top:.5rem">Check your OpenRouter API key and that the selected models are available on your account.</div>
+        <div class="code-header">
+          <span>${escHtml(lang)} — ${escHtml(label(chairModel))}'s final output</span>
+          <div class="code-actions">
+            <button class="copy-btn" type="button" data-action="copy">Copy</button>
+            <button class="dl-btn" type="button" data-action="download" data-filename="final.${langExt(lang)}">Download</button>
+          </div>
         </div>
-      </div>`);
-    resetPipeline();
+        <pre>${escHtml(final.final_code || "")}</pre>
+      </div>
+      ${final._raw ? `<details class="raw-fallback"><summary>Could not parse structured review — showing fallback synthesis</summary><pre>${escHtml(finalRaw)}</pre></details>` : ""}`;
+    removeStream("finalBlock");
+
+  } catch (err) {
+    const cancelled = err.name === "AbortError" || /cancelled/i.test(err.message || "");
+    const message = cancelled ? "Run cancelled" : (err.message || "Unknown error");
+    const hint = cancelled ? cancelHint : apiHint;
+
+    if (document.getElementById("finalBody") && !document.getElementById("finalBody").querySelector(".code-wrap")) {
+      showInlineError("finalBody", message, hint);
+      removeStream("finalBlock");
+      setPipe(2, "fail");
+      setPipe(3, "fail");
+      setStatus(4, "fail");
+    } else if (document.getElementById("codersBody") && !document.getElementById("codersBody").querySelector(".coder-panels-wrap")) {
+      showInlineError("codersBody", message, hint);
+      removeStream("codersBlock");
+      setPipe(1, "fail");
+    } else if (document.getElementById("analyzerBody") && !document.getElementById("analyzerBody").querySelector(".analyst-grid")) {
+      showInlineError("analyzerBody", message, hint);
+      removeStream("analyzerBlock");
+      setPipe(0, "fail");
+      setStatus(0, "fail");
+    } else {
+      addBlock(`
+        <div class="stage-block error-block">
+          <div class="stage-block-body">${errorHtml(message, hint)}</div>
+        </div>`);
+    }
   } finally {
-    btn.disabled = false; btn.classList.remove("loading");
-    btn.querySelector("span").textContent = "Run Council";
+    runAbort = null;
+    stopElapsed();
+    setRunningUi(false);
   }
 }
 
-// ── INIT ───────────────────────────────────────────────────────────────────
+function cancelRun() {
+  if (runAbort) runAbort.abort();
+}
+
+document.getElementById("results").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-action]");
+  if (!btn) return;
+  const action = btn.dataset.action;
+  if (action === "toggle") btn.closest(".stage-block")?.classList.toggle("collapsed");
+  if (action === "copy") copyFromButton(btn);
+  if (action === "download") downloadFromButton(btn);
+  if (action === "tab") {
+    const wrap = btn.closest(".coder-panels-wrap");
+    if (!wrap) return;
+    wrap.querySelectorAll(".coder-tab").forEach(t => t.classList.remove("active"));
+    wrap.querySelectorAll(".coder-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.panel)?.classList.add("active");
+  }
+});
+
+document.getElementById("runBtn").addEventListener("click", runCouncil);
+document.getElementById("stopBtn").addEventListener("click", cancelRun);
+document.getElementById("saveKeyBtn").addEventListener("click", saveKey);
+document.getElementById("clearKeyBtn").addEventListener("click", clearKey);
+document.getElementById("toggleKeyBtn").addEventListener("click", toggleKeyVis);
+document.getElementById("menuBtn").addEventListener("click", () => {
+  setSidebarOpen(!document.getElementById("sidebar").classList.contains("open"));
+});
+document.getElementById("sidebarBackdrop").addEventListener("click", () => setSidebarOpen(false));
+document.getElementById("modelSelectors").addEventListener("change", () => {
+  saveModelPrefs();
+  updateCouncilDisplay();
+});
+document.getElementById("prompt").addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+    e.preventDefault();
+    runCouncil();
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && document.getElementById("sidebar").classList.contains("open")) {
+    setSidebarOpen(false);
+  }
+});
+
+renderModelSelectors();
 loadKey();
 updateCouncilDisplay();
 </script>
