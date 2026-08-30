@@ -94,7 +94,7 @@ header { padding: 1.25rem 2rem; border-bottom: 1px solid var(--border); display:
 .stage-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
 .stage-sel-label { font-size: 0.7rem; font-weight: 600; color: var(--text2); }
 .stage-sel-role { font-size: 0.6rem; color: var(--text3); }
-.stage-sel-header .model-status { margin-left: auto; }
+.stage-sel-header .stage-progress-pct { margin-left: auto; }
 .model-select {
   width: 100%; background: var(--bg3); border: 1px solid var(--border-hi);
   border-radius: 8px; color: var(--text); font-family: var(--font-ui); font-size: 0.72rem;
@@ -107,11 +107,22 @@ header { padding: 1.25rem 2rem; border-bottom: 1px solid var(--border); display:
 .model-select option { background: var(--bg3); color: var(--text); }
 .model-select optgroup { color: var(--text3); font-size: 0.65rem; }
 
-/* PER-STAGE LIVE STATUS */
-.model-status { width: 6px; height: 6px; border-radius: 50%; background: var(--text3); flex-shrink: 0; }
-.model-status.working { background: var(--accent3); animation: pulse 1s infinite; }
-.model-status.done { background: var(--accent2); box-shadow: 0 0 5px var(--accent2); }
-.model-status.fail { background: var(--danger); }
+/* PER-STAGE PROGRESS */
+.stage-progress-pct { font-size: 0.6rem; font-weight: 600; color: var(--text3); font-family: var(--font-code); min-width: 2.6rem; text-align: right; }
+.stage-progress-pct.working { color: var(--accent3); }
+.stage-progress-pct.done { color: var(--accent2); }
+.stage-progress-pct.fail { color: var(--danger); }
+.stage-progress-track { height: 4px; margin-top: 5px; border-radius: 2px; background: var(--bg); border: 1px solid var(--border); overflow: hidden; }
+.stage-progress-fill { height: 100%; width: 0; border-radius: 2px; background: var(--accent); transition: width 0.32s ease, background-color 0.2s ease; }
+.stage-progress-fill.working { background: var(--accent3); }
+.stage-progress-fill.done { background: var(--accent2); }
+.stage-progress-fill.fail { background: var(--danger); }
+
+/* OVERALL COUNCIL PROGRESS */
+.sidebar-label.overall-head { display: flex; align-items: center; margin-bottom: 0; }
+.overall-pct { margin-left: auto; font-size: 0.62rem; font-weight: 700; color: var(--accent2); font-family: var(--font-code); }
+.overall-track { height: 5px; margin: 7px 0 2px; border-radius: 3px; background: var(--bg); border: 1px solid var(--border); overflow: hidden; }
+.overall-fill { height: 100%; width: 0; border-radius: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.32s ease; }
 @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
 
 /* PIPELINE */
@@ -297,7 +308,11 @@ pre { padding: 0.9rem; overflow-x: auto; font-family: var(--font-code); font-siz
     </div>
 
     <div class="sidebar-section">
-      <div class="sidebar-label">Model Selection</div>
+      <div class="sidebar-label overall-head">
+        <span>Model Selection</span>
+        <span class="overall-pct" id="overallPct">0%</span>
+      </div>
+      <div class="overall-track"><div class="overall-fill" id="overallFill"></div></div>
       <div id="modelSelectors"></div>
     </div>
 
@@ -453,11 +468,12 @@ function renderModelSelectors() {
           <div class="stage-dot" style="background:${s.color}"></div>
           <span class="stage-sel-label">${escHtml(s.short)}</span>
           <span class="stage-sel-role">${escHtml(s.role)}</span>
-          <div class="model-status" id="status-${i}" title="${escHtml(s.label)}"></div>
+          <span class="stage-progress-pct" id="prog-pct-${i}">0%</span>
         </div>
         <select class="model-select" id="${s.sel}" aria-label="${escHtml(s.label)}">
           ${optionHtml(chosen)}
         </select>
+        <div class="stage-progress-track" title="${escHtml(s.label)} progress"><div class="stage-progress-fill" id="prog-fill-${i}"></div></div>
       </div>`;
   }).join("");
 }
@@ -470,9 +486,58 @@ function saveModelPrefs() {
   lsSet(STORAGE_MODELS, JSON.stringify(getSelectedModels()));
 }
 
+const stageState = {};
+
+function setStageProgress(idx, pct, cls) {
+  const p = Math.max(0, Math.min(100, Math.round(pct)));
+  const fill = document.getElementById(`prog-fill-${idx}`);
+  const label = document.getElementById(`prog-pct-${idx}`);
+  if (fill) {
+    fill.style.width = p + "%";
+    fill.className = "stage-progress-fill" + (cls ? " " + cls : "");
+  }
+  if (label) {
+    label.textContent = cls === "fail" ? "fail" : p + "%";
+    label.className = "stage-progress-pct" + (cls ? " " + cls : "");
+  }
+}
+
+function updateOverallProgress() {
+  let sum = 0;
+  for (let i = 0; i < STAGES.length; i++) sum += (stageState[i]?.value) || 0;
+  const overall = Math.round(sum / STAGES.length);
+  const fill = document.getElementById("overallFill");
+  const label = document.getElementById("overallPct");
+  if (fill) fill.style.width = overall + "%";
+  if (label) label.textContent = overall + "%";
+}
+
+// Maps a stage's lifecycle to a live progress percentage. Model calls are not
+// token-streamed, so an active stage eases toward 90% until it resolves.
 function setStatus(idx, state) {
-  const el = document.getElementById(`status-${idx}`);
-  if (el) el.className = `model-status ${state || ""}`;
+  if (!stageState[idx]) stageState[idx] = { value: 0, timer: null };
+  const st = stageState[idx];
+  if (st.timer) { clearInterval(st.timer); st.timer = null; }
+
+  if (state === "working") {
+    st.value = Math.max(st.value, 6);
+    setStageProgress(idx, st.value, "working");
+    st.timer = setInterval(() => {
+      st.value += Math.max(0.6, (90 - st.value) * 0.08);
+      if (st.value > 90) st.value = 90;
+      setStageProgress(idx, st.value, "working");
+      updateOverallProgress();
+    }, 320);
+  } else if (state === "done") {
+    st.value = 100;
+    setStageProgress(idx, 100, "done");
+  } else if (state === "fail") {
+    setStageProgress(idx, st.value, "fail");
+  } else {
+    st.value = 0;
+    setStageProgress(idx, 0, "");
+  }
+  updateOverallProgress();
 }
 function setPipe(idx, state) {
   const el = document.getElementById(`pipe-${idx}`);
