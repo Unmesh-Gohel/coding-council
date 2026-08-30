@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Coding Council — 5-Model AI System</title>
+<script>try{var _t=localStorage.getItem("cc_theme");document.documentElement.setAttribute("data-theme",_t==="light"?"light":"dark");}catch(e){document.documentElement.setAttribute("data-theme","dark");}</script>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -14,7 +15,14 @@
   --accent: #6c63ff; --accent2: #4de9c2; --accent3: #f7a04b; --danger: #ff5a7a;
   --radius: 12px; --font-ui: 'Syne', sans-serif; --font-code: 'JetBrains Mono', monospace;
 }
-body { background: var(--bg); color: var(--text); font-family: var(--font-ui); min-height: 100vh; display: flex; flex-direction: column; }
+:root[data-theme="light"] {
+  --bg: #f4f5f8; --bg2: #ffffff; --bg3: #eceef4;
+  --border: rgba(15,20,35,0.10); --border-hi: rgba(15,20,35,0.18);
+  --text: #171a23; --text2: #4a5268; --text3: #7b8299;
+  --accent: #5b52e6; --accent2: #12a888; --accent3: #d8811f; --danger: #e14168;
+}
+body { background: var(--bg); color: var(--text); font-family: var(--font-ui); min-height: 100vh; display: flex; flex-direction: column; transition: background-color 0.25s ease, color 0.25s ease; }
+header, .sidebar, .input-zone, .results-area, .stage-block, .stage-block-header, .model-select, textarea, .api-key-input, .analyst-card, .code-wrap, pre, .commentary, .score-chip, .tag { transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease; }
 button, select, textarea, input { font: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -41,6 +49,8 @@ header { padding: 1.25rem 2rem; border-bottom: 1px solid var(--border); display:
 .pill.idle { border-color: var(--border-hi); color: var(--text3); }
 .pill.or { border-color: var(--accent3); color: var(--accent3); }
 .elapsed { font-size: 0.65rem; color: var(--text3); font-family: var(--font-code); min-width: 3.2rem; text-align: right; }
+.theme-toggle { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; background: var(--bg3); border: 1px solid var(--border-hi); border-radius: 8px; color: var(--text2); cursor: pointer; font-size: 0.9rem; line-height: 1; flex-shrink: 0; transition: color 0.15s, border-color 0.15s, background-color 0.15s; }
+.theme-toggle:hover { color: var(--text); border-color: var(--accent); }
 
 /* LAYOUT */
 .main { display: flex; flex: 1; overflow: hidden; height: calc(100vh - 65px); }
@@ -94,7 +104,7 @@ header { padding: 1.25rem 2rem; border-bottom: 1px solid var(--border); display:
   background-repeat: no-repeat; background-position: right 0.6rem center;
 }
 .model-select:focus { border-color: var(--accent); }
-.model-select option { background: #1a1e2a; color: var(--text); }
+.model-select option { background: var(--bg3); color: var(--text); }
 .model-select optgroup { color: var(--text3); font-size: 0.65rem; }
 
 /* PER-STAGE LIVE STATUS */
@@ -263,6 +273,7 @@ pre { padding: 0.9rem; overflow-x: auto; font-family: var(--font-code); font-siz
     <div class="elapsed" id="elapsed" hidden></div>
     <div class="pill idle" id="livePill">Idle</div>
     <div class="pill or" id="orPill">OpenRouter</div>
+    <button class="theme-toggle" id="themeToggle" type="button" title="Switch theme" aria-label="Toggle light or dark theme">☀</button>
   </div>
 </header>
 
@@ -334,6 +345,7 @@ const OR_API = "https://openrouter.ai/api/v1/chat/completions";
 const REQUEST_TIMEOUT_MS = 120000;
 const STORAGE_KEY = "or_key";
 const STORAGE_MODELS = "cc_models";
+const STORAGE_THEME = "cc_theme";
 
 const MODEL_GROUPS = [
   { label: "Anthropic", models: [
@@ -532,6 +544,26 @@ function setKeyStatus(msg, ok) {
 function toggleKeyVis() {
   const inp = document.getElementById("apiKey");
   inp.type = inp.type === "password" ? "text" : "password";
+}
+
+function applyTheme(theme) {
+  const t = theme === "light" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", t);
+  const btn = document.getElementById("themeToggle");
+  if (btn) {
+    btn.textContent = t === "light" ? "🌙" : "☀";
+    const action = t === "light" ? "Switch to dark theme" : "Switch to light theme";
+    btn.setAttribute("aria-label", action);
+    btn.title = action;
+  }
+}
+function loadTheme() {
+  applyTheme(lsGet(STORAGE_THEME) === "light" ? "light" : "dark");
+}
+function toggleTheme() {
+  const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+  applyTheme(next);
+  lsSet(STORAGE_THEME, next);
 }
 
 function setSidebarOpen(open) {
@@ -989,6 +1021,7 @@ document.getElementById("stopBtn").addEventListener("click", cancelRun);
 document.getElementById("saveKeyBtn").addEventListener("click", saveKey);
 document.getElementById("clearKeyBtn").addEventListener("click", clearKey);
 document.getElementById("toggleKeyBtn").addEventListener("click", toggleKeyVis);
+document.getElementById("themeToggle").addEventListener("click", toggleTheme);
 document.getElementById("menuBtn").addEventListener("click", () => {
   setSidebarOpen(!document.getElementById("sidebar").classList.contains("open"));
 });
@@ -1010,6 +1043,7 @@ document.addEventListener("keydown", (e) => {
 
 renderModelSelectors();
 loadKey();
+loadTheme();
 </script>
 </body>
 </html>
