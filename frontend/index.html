@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Coding Council — 5-Model AI System</title>
+<script>try{var _t=localStorage.getItem("cc_theme");document.documentElement.setAttribute("data-theme",_t==="light"?"light":"dark");}catch(e){document.documentElement.setAttribute("data-theme","dark");}</script>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -14,7 +15,14 @@
   --accent: #6c63ff; --accent2: #4de9c2; --accent3: #f7a04b; --danger: #ff5a7a;
   --radius: 12px; --font-ui: 'Syne', sans-serif; --font-code: 'JetBrains Mono', monospace;
 }
-body { background: var(--bg); color: var(--text); font-family: var(--font-ui); min-height: 100vh; display: flex; flex-direction: column; }
+:root[data-theme="light"] {
+  --bg: #f4f5f8; --bg2: #ffffff; --bg3: #eceef4;
+  --border: rgba(15,20,35,0.10); --border-hi: rgba(15,20,35,0.18);
+  --text: #171a23; --text2: #4a5268; --text3: #7b8299;
+  --accent: #5b52e6; --accent2: #12a888; --accent3: #d8811f; --danger: #e14168;
+}
+body { background: var(--bg); color: var(--text); font-family: var(--font-ui); min-height: 100vh; display: flex; flex-direction: column; transition: background-color 0.25s ease, color 0.25s ease; }
+header, .sidebar, .input-zone, .results-area, .stage-block, .stage-block-header, .model-select, textarea, .api-key-input, .analyst-card, .code-wrap, pre, .commentary, .score-chip, .tag { transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease; }
 button, select, textarea, input { font: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -41,6 +49,8 @@ header { padding: 1.25rem 2rem; border-bottom: 1px solid var(--border); display:
 .pill.idle { border-color: var(--border-hi); color: var(--text3); }
 .pill.or { border-color: var(--accent3); color: var(--accent3); }
 .elapsed { font-size: 0.65rem; color: var(--text3); font-family: var(--font-code); min-width: 3.2rem; text-align: right; }
+.theme-toggle { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; background: var(--bg3); border: 1px solid var(--border-hi); border-radius: 8px; color: var(--text2); cursor: pointer; font-size: 0.9rem; line-height: 1; flex-shrink: 0; transition: color 0.15s, border-color 0.15s, background-color 0.15s; }
+.theme-toggle:hover { color: var(--text); border-color: var(--accent); }
 
 /* LAYOUT */
 .main { display: flex; flex: 1; overflow: hidden; height: calc(100vh - 65px); }
@@ -78,35 +88,41 @@ header { padding: 1.25rem 2rem; border-bottom: 1px solid var(--border); display:
 .key-help a { color: var(--accent); text-decoration: none; }
 
 /* MODEL SELECTORS */
-.stage-selector { margin-bottom: 0.75rem; }
+.stage-selector { margin-bottom: 0.4rem; }
 .stage-selector:last-child { margin-bottom: 0; }
-.stage-sel-header { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+.stage-sel-header { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
 .stage-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
 .stage-sel-label { font-size: 0.7rem; font-weight: 600; color: var(--text2); }
-.stage-sel-role { font-size: 0.62rem; color: var(--text3); margin-left: auto; }
+.stage-sel-role { font-size: 0.6rem; color: var(--text3); }
+.stage-sel-header .stage-progress-pct { margin-left: auto; }
 .model-select {
   width: 100%; background: var(--bg3); border: 1px solid var(--border-hi);
   border-radius: 8px; color: var(--text); font-family: var(--font-ui); font-size: 0.72rem;
-  padding: 0.5rem 1.8rem 0.5rem 0.75rem; outline: none; cursor: pointer; transition: border-color 0.15s;
+  padding: 0.4rem 1.7rem 0.4rem 0.7rem; outline: none; cursor: pointer; transition: border-color 0.15s;
   appearance: none; -webkit-appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23565d73' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 0.6rem center;
 }
 .model-select:focus { border-color: var(--accent); }
-.model-select option { background: #1a1e2a; color: var(--text); }
+.model-select option { background: var(--bg3); color: var(--text); }
 .model-select optgroup { color: var(--text3); font-size: 0.65rem; }
 
-/* COUNCIL DISPLAY */
-.model-item { display: flex; align-items: center; gap: 0.65rem; padding: 0.5rem 0.6rem; border-radius: 8px; margin-bottom: 3px; border: 1px solid transparent; transition: 0.15s; }
-.model-item:hover { background: var(--bg3); border-color: var(--border); }
-.model-dot-sm { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-.model-info { flex: 1; min-width: 0; }
-.model-name { font-size: 0.73rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.model-role-sm { font-size: 0.62rem; color: var(--text3); }
-.model-status { width: 6px; height: 6px; border-radius: 50%; background: var(--text3); flex-shrink: 0; }
-.model-status.working { background: var(--accent3); animation: pulse 1s infinite; }
-.model-status.done { background: var(--accent2); box-shadow: 0 0 5px var(--accent2); }
-.model-status.fail { background: var(--danger); }
+/* PER-STAGE PROGRESS */
+.stage-progress-pct { font-size: 0.6rem; font-weight: 600; color: var(--text3); font-family: var(--font-code); min-width: 2.6rem; text-align: right; }
+.stage-progress-pct.working { color: var(--accent3); }
+.stage-progress-pct.done { color: var(--accent2); }
+.stage-progress-pct.fail { color: var(--danger); }
+.stage-progress-track { height: 4px; margin-top: 5px; border-radius: 2px; background: var(--bg); border: 1px solid var(--border); overflow: hidden; }
+.stage-progress-fill { height: 100%; width: 0; border-radius: 2px; background: var(--accent); transition: width 0.32s ease, background-color 0.2s ease; }
+.stage-progress-fill.working { background: var(--accent3); }
+.stage-progress-fill.done { background: var(--accent2); }
+.stage-progress-fill.fail { background: var(--danger); }
+
+/* OVERALL COUNCIL PROGRESS */
+.sidebar-label.overall-head { display: flex; align-items: center; margin-bottom: 0; }
+.overall-pct { margin-left: auto; font-size: 0.62rem; font-weight: 700; color: var(--accent2); font-family: var(--font-code); }
+.overall-track { height: 5px; margin: 7px 0 2px; border-radius: 3px; background: var(--bg); border: 1px solid var(--border); overflow: hidden; }
+.overall-fill { height: 100%; width: 0; border-radius: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.32s ease; }
 @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
 
 /* PIPELINE */
@@ -268,6 +284,7 @@ pre { padding: 0.9rem; overflow-x: auto; font-family: var(--font-code); font-siz
     <div class="elapsed" id="elapsed" hidden></div>
     <div class="pill idle" id="livePill">Idle</div>
     <div class="pill or" id="orPill">OpenRouter</div>
+    <button class="theme-toggle" id="themeToggle" type="button" title="Switch theme" aria-label="Toggle light or dark theme">☀</button>
   </div>
 </header>
 
@@ -291,13 +308,12 @@ pre { padding: 0.9rem; overflow-x: auto; font-family: var(--font-code); font-siz
     </div>
 
     <div class="sidebar-section">
-      <div class="sidebar-label">Model Selection</div>
+      <div class="sidebar-label overall-head">
+        <span>Model Selection</span>
+        <span class="overall-pct" id="overallPct">0%</span>
+      </div>
+      <div class="overall-track"><div class="overall-fill" id="overallFill"></div></div>
       <div id="modelSelectors"></div>
-    </div>
-
-    <div class="sidebar-section">
-      <div class="sidebar-label">Active Council</div>
-      <div id="councilDisplay"></div>
     </div>
 
     <div class="pipeline">
@@ -344,6 +360,7 @@ const OR_API = "https://openrouter.ai/api/v1/chat/completions";
 const REQUEST_TIMEOUT_MS = 120000;
 const STORAGE_KEY = "or_key";
 const STORAGE_MODELS = "cc_models";
+const STORAGE_THEME = "cc_theme";
 
 const MODEL_GROUPS = [
   { label: "Anthropic", models: [
@@ -381,11 +398,11 @@ const MODEL_GROUPS = [
 const MODEL_LABELS = Object.fromEntries(MODEL_GROUPS.flatMap(g => g.models));
 
 const STAGES = [
-  { id: "analyzer", sel: "sel-analyzer", label: "Stage 1 — Analyzer", role: "1 model", color: "#f7a04b", icon: "🧠 Analyzer", defaultModel: "anthropic/claude-sonnet-4-5" },
-  { id: "coder1",   sel: "sel-coder1",   label: "Stage 2 — Coder #1",  role: "parallel", color: "#6c63ff", icon: "⚡ Coder #1",  defaultModel: "openai/gpt-4o" },
-  { id: "coder2",   sel: "sel-coder2",   label: "Stage 2 — Coder #2",  role: "parallel", color: "#4de9c2", icon: "⚡ Coder #2",  defaultModel: "google/gemini-2.5-pro-preview-05-06" },
-  { id: "coder3",   sel: "sel-coder3",   label: "Stage 2 — Coder #3",  role: "parallel", color: "#ff5a7a", icon: "⚡ Coder #3",  defaultModel: "deepseek/deepseek-r1" },
-  { id: "chairman", sel: "sel-chairman", label: "Stage 3 — Chairman",  role: "debugger", color: "#c792ea", icon: "🔬 Chairman", defaultModel: "anthropic/claude-opus-4" },
+  { id: "analyzer", sel: "sel-analyzer", label: "Stage 1 — Analyzer", short: "Analyzer", role: "Stage 1", color: "#f7a04b", icon: "🧠 Analyzer", defaultModel: "anthropic/claude-sonnet-4-5" },
+  { id: "coder1",   sel: "sel-coder1",   label: "Stage 2 — Coder #1",  short: "Coder #1", role: "Stage 2", color: "#6c63ff", icon: "⚡ Coder #1",  defaultModel: "openai/gpt-4o" },
+  { id: "coder2",   sel: "sel-coder2",   label: "Stage 2 — Coder #2",  short: "Coder #2", role: "Stage 2", color: "#4de9c2", icon: "⚡ Coder #2",  defaultModel: "google/gemini-2.5-pro-preview-05-06" },
+  { id: "coder3",   sel: "sel-coder3",   label: "Stage 2 — Coder #3",  short: "Coder #3", role: "Stage 2", color: "#ff5a7a", icon: "⚡ Coder #3",  defaultModel: "deepseek/deepseek-r1" },
+  { id: "chairman", sel: "sel-chairman", label: "Stage 3 — Chairman",  short: "Chairman", role: "Stage 3", color: "#c792ea", icon: "🔬 Chairman", defaultModel: "anthropic/claude-opus-4" },
 ];
 
 const CODER_STYLES = [
@@ -449,12 +466,14 @@ function renderModelSelectors() {
       <div class="stage-selector">
         <div class="stage-sel-header">
           <div class="stage-dot" style="background:${s.color}"></div>
-          <span class="stage-sel-label">${escHtml(s.label)}</span>
+          <span class="stage-sel-label">${escHtml(s.short)}</span>
           <span class="stage-sel-role">${escHtml(s.role)}</span>
+          <span class="stage-progress-pct" id="prog-pct-${i}">0%</span>
         </div>
         <select class="model-select" id="${s.sel}" aria-label="${escHtml(s.label)}">
           ${optionHtml(chosen)}
         </select>
+        <div class="stage-progress-track" title="${escHtml(s.label)} progress"><div class="stage-progress-fill" id="prog-fill-${i}"></div></div>
       </div>`;
   }).join("");
 }
@@ -467,23 +486,72 @@ function saveModelPrefs() {
   lsSet(STORAGE_MODELS, JSON.stringify(getSelectedModels()));
 }
 
-function updateCouncilDisplay() {
-  const models = getSelectedModels();
-  document.getElementById("councilDisplay").innerHTML = models.map((m, i) => `
-    <div class="model-item">
-      <div class="model-dot-sm" style="background:${STAGES[i].color}"></div>
-      <div class="model-info">
-        <div class="model-name">${escHtml(label(m))}</div>
-        <div class="model-role-sm">${escHtml(STAGES[i].icon)}</div>
-      </div>
-      <div class="model-status" id="status-${i}"></div>
-    </div>
-  `).join("");
+const stageState = {};
+
+function setStageProgress(idx, pct, cls) {
+  const p = Math.max(0, Math.min(100, Math.round(pct)));
+  const fill = document.getElementById(`prog-fill-${idx}`);
+  const label = document.getElementById(`prog-pct-${idx}`);
+  if (fill) {
+    fill.style.width = p + "%";
+    fill.className = "stage-progress-fill" + (cls ? " " + cls : "");
+  }
+  if (label) {
+    label.textContent = cls === "fail" ? "fail" : p + "%";
+    label.className = "stage-progress-pct" + (cls ? " " + cls : "");
+  }
 }
 
+function updateOverallProgress() {
+  let sum = 0;
+  for (let i = 0; i < STAGES.length; i++) sum += (stageState[i]?.value) || 0;
+  const overall = Math.round(sum / STAGES.length);
+  const fill = document.getElementById("overallFill");
+  const label = document.getElementById("overallPct");
+  if (fill) fill.style.width = overall + "%";
+  if (label) label.textContent = overall + "%";
+}
+
+// Maps a stage's lifecycle to a live progress percentage. Model calls are not
+// token-streamed, so an active stage eases toward 90% until it resolves.
 function setStatus(idx, state) {
-  const el = document.getElementById(`status-${idx}`);
-  if (el) el.className = `model-status ${state || ""}`;
+  if (!stageState[idx]) stageState[idx] = { value: 0, timer: null };
+  const st = stageState[idx];
+  if (st.timer) { clearInterval(st.timer); st.timer = null; }
+
+  if (state === "working") {
+    st.value = Math.max(st.value, 4);
+    setStageProgress(idx, st.value, "working");
+    // Gentle creep before the first streamed token arrives; real token progress
+    // (reportStageProgress) then supersedes this and drives the bar the rest of the way.
+    st.timer = setInterval(() => {
+      st.value += Math.max(0.3, (25 - st.value) * 0.06);
+      if (st.value > 25) st.value = 25;
+      setStageProgress(idx, st.value, "working");
+      updateOverallProgress();
+    }, 350);
+  } else if (state === "done") {
+    st.value = 100;
+    setStageProgress(idx, 100, "done");
+  } else if (state === "fail") {
+    setStageProgress(idx, st.value, "fail");
+  } else {
+    st.value = 0;
+    setStageProgress(idx, 0, "");
+  }
+  updateOverallProgress();
+}
+
+// Called as streamed tokens arrive. `fraction` (0..1) reflects real output received,
+// so it takes over from the pre-stream fallback creep and only ever moves forward.
+function reportStageProgress(idx, fraction) {
+  if (!stageState[idx]) stageState[idx] = { value: 0, timer: null };
+  const st = stageState[idx];
+  if (st.timer) { clearInterval(st.timer); st.timer = null; }
+  const pct = Math.min(97, Math.max(st.value, fraction * 100));
+  st.value = pct;
+  setStageProgress(idx, pct, "working");
+  updateOverallProgress();
 }
 function setPipe(idx, state) {
   const el = document.getElementById(`pipe-${idx}`);
@@ -555,6 +623,26 @@ function setKeyStatus(msg, ok) {
 function toggleKeyVis() {
   const inp = document.getElementById("apiKey");
   inp.type = inp.type === "password" ? "text" : "password";
+}
+
+function applyTheme(theme) {
+  const t = theme === "light" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", t);
+  const btn = document.getElementById("themeToggle");
+  if (btn) {
+    btn.textContent = t === "light" ? "🌙" : "☀";
+    const action = t === "light" ? "Switch to dark theme" : "Switch to light theme";
+    btn.setAttribute("aria-label", action);
+    btn.title = action;
+  }
+}
+function loadTheme() {
+  applyTheme(lsGet(STORAGE_THEME) === "light" ? "light" : "dark");
+}
+function toggleTheme() {
+  const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+  applyTheme(next);
+  lsSet(STORAGE_THEME, next);
 }
 
 function setSidebarOpen(open) {
@@ -669,7 +757,7 @@ function tagsHtml(items, cls) {
   ).join("");
 }
 
-async function callModel(modelId, systemPrompt, userMsg, { maxTokens = 4000, temperature = 0.3 } = {}) {
+async function callModel(modelId, systemPrompt, userMsg, { maxTokens = 4000, temperature = 0.3, onProgress } = {}) {
   const key = getKey();
   if (!key) throw new Error("No OpenRouter API key found. Please add one in the sidebar.");
 
@@ -696,6 +784,7 @@ async function callModel(modelId, systemPrompt, userMsg, { maxTokens = 4000, tem
           model: modelId,
           max_tokens: maxTokens,
           temperature,
+          stream: true,
           messages: [
             { role: "system", content: systemPrompt },
             { role: "user", content: userMsg },
@@ -703,16 +792,59 @@ async function callModel(modelId, systemPrompt, userMsg, { maxTokens = 4000, tem
         }),
       });
 
-      const data = await resp.json().catch(() => ({}));
       if (resp.status === 429 && attempt === 0) {
         await sleep(1500);
         continue;
       }
-      if (!resp.ok || data.error) {
-        const msg = data.error?.message || data.message || `HTTP ${resp.status}`;
-        throw new Error(`[${label(modelId)}] ${msg}`);
+
+      const contentType = resp.headers.get("content-type") || "";
+      // Non-streaming path: covers error responses and providers that ignore `stream`.
+      if (!resp.ok || !contentType.includes("text/event-stream") || !resp.body) {
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || data.error) {
+          const msg = data.error?.message || data.message || `HTTP ${resp.status}`;
+          throw new Error(`[${label(modelId)}] ${msg}`);
+        }
+        const content = data.choices?.[0]?.message?.content;
+        if (!content) throw new Error(`[${label(modelId)}] Empty response`);
+        if (onProgress) onProgress(0.97);
+        return content;
       }
-      const content = data.choices?.[0]?.message?.content;
+
+      // Streaming path: parse Server-Sent Events, mapping received tokens to progress.
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let content = "";
+      let tokens = 0;
+      let streamError = null;
+
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        let nl;
+        while ((nl = buffer.indexOf("\n")) !== -1) {
+          let line = buffer.slice(0, nl).trim();
+          buffer = buffer.slice(nl + 1);
+          if (!line || line.startsWith(":")) continue;
+          if (line.startsWith("data:")) line = line.slice(5).trim();
+          if (line === "[DONE]") { buffer = ""; break; }
+          let json;
+          try { json = JSON.parse(line); } catch { continue; }
+          if (json.error) { streamError = json.error.message || "Stream error"; continue; }
+          const delta = json.choices?.[0]?.delta?.content;
+          if (delta) {
+            content += delta;
+            tokens += 1;
+            // Total length is unknown up front, so map the live token count through an
+            // asymptotic curve that eases toward ~97% until the stream completes.
+            if (onProgress) onProgress(Math.min(0.97, 1 - Math.exp(-tokens / 140)));
+          }
+        }
+      }
+
+      if (streamError) throw new Error(`[${label(modelId)}] ${streamError}`);
       if (!content) throw new Error(`[${label(modelId)}] Empty response`);
       return content;
     } catch (err) {
@@ -779,7 +911,7 @@ async function runCouncil() {
     const analyzeSystem = `You are a senior software architect. Analyze the user's coding request and respond ONLY with a valid JSON object (no markdown fences, no extra text):
 {"language":"string","task_type":"string","complexity":"low|medium|high","key_concepts":["string"],"edge_cases":["string"],"requirements":["string"],"suggested_approach":"2-3 sentence strategy"}`;
 
-    const analysisRaw = await callModel(analyzerModel, analyzeSystem, prompt, { maxTokens: 2000, temperature: 0.2 });
+    const analysisRaw = await callModel(analyzerModel, analyzeSystem, prompt, { maxTokens: 2000, temperature: 0.2, onProgress: f => reportStageProgress(0, f) });
     const analysis = parseJSON(analysisRaw, {
       language: "Python",
       task_type: "Function",
@@ -826,7 +958,7 @@ async function runCouncil() {
     const coderPrompt = `Analysis: ${JSON.stringify(analysisForCoders)}\n\nOriginal task: ${prompt}\n\nWrite a complete, working implementation.`;
 
     const settled = await Promise.allSettled(
-      coderModels.map((m, i) => callModel(m, coderSystem(CODER_STYLES[i]), coderPrompt, { maxTokens: 4000, temperature: 0.4 }))
+      coderModels.map((m, i) => callModel(m, coderSystem(CODER_STYLES[i]), coderPrompt, { maxTokens: 4000, temperature: 0.4, onProgress: f => reportStageProgress(i + 1, f) }))
     );
 
     const codes = settled.map((result, i) => {
@@ -899,7 +1031,7 @@ ${codes.map((c, i) => {
 
 Review, debug, and produce the best final solution. Ignore failed solutions.`;
 
-    const finalRaw = await callModel(chairModel, chairSystem, chairPrompt, { maxTokens: 8000, temperature: 0.2 });
+    const finalRaw = await callModel(chairModel, chairSystem, chairPrompt, { maxTokens: 8000, temperature: 0.2, onProgress: f => reportStageProgress(4, f) });
     const final = parseJSON(finalRaw, {
       scores: coderModels.map((m, i) => ({
         model: label(m),
@@ -1012,13 +1144,13 @@ document.getElementById("stopBtn").addEventListener("click", cancelRun);
 document.getElementById("saveKeyBtn").addEventListener("click", saveKey);
 document.getElementById("clearKeyBtn").addEventListener("click", clearKey);
 document.getElementById("toggleKeyBtn").addEventListener("click", toggleKeyVis);
+document.getElementById("themeToggle").addEventListener("click", toggleTheme);
 document.getElementById("menuBtn").addEventListener("click", () => {
   setSidebarOpen(!document.getElementById("sidebar").classList.contains("open"));
 });
 document.getElementById("sidebarBackdrop").addEventListener("click", () => setSidebarOpen(false));
 document.getElementById("modelSelectors").addEventListener("change", () => {
   saveModelPrefs();
-  updateCouncilDisplay();
 });
 document.getElementById("prompt").addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
@@ -1034,7 +1166,7 @@ document.addEventListener("keydown", (e) => {
 
 renderModelSelectors();
 loadKey();
-updateCouncilDisplay();
+loadTheme();
 </script>
 </body>
 </html>
