@@ -520,14 +520,16 @@ function setStatus(idx, state) {
   if (st.timer) { clearInterval(st.timer); st.timer = null; }
 
   if (state === "working") {
-    st.value = Math.max(st.value, 6);
+    st.value = Math.max(st.value, 4);
     setStageProgress(idx, st.value, "working");
+    // Gentle creep before the first streamed token arrives; real token progress
+    // (reportStageProgress) then supersedes this and drives the bar the rest of the way.
     st.timer = setInterval(() => {
-      st.value += Math.max(0.6, (90 - st.value) * 0.08);
-      if (st.value > 90) st.value = 90;
+      st.value += Math.max(0.3, (25 - st.value) * 0.06);
+      if (st.value > 25) st.value = 25;
       setStageProgress(idx, st.value, "working");
       updateOverallProgress();
-    }, 320);
+    }, 350);
   } else if (state === "done") {
     st.value = 100;
     setStageProgress(idx, 100, "done");
@@ -537,6 +539,18 @@ function setStatus(idx, state) {
     st.value = 0;
     setStageProgress(idx, 0, "");
   }
+  updateOverallProgress();
+}
+
+// Called as streamed tokens arrive. `fraction` (0..1) reflects real output received,
+// so it takes over from the pre-stream fallback creep and only ever moves forward.
+function reportStageProgress(idx, fraction) {
+  if (!stageState[idx]) stageState[idx] = { value: 0, timer: null };
+  const st = stageState[idx];
+  if (st.timer) { clearInterval(st.timer); st.timer = null; }
+  const pct = Math.min(97, Math.max(st.value, fraction * 100));
+  st.value = pct;
+  setStageProgress(idx, pct, "working");
   updateOverallProgress();
 }
 function setPipe(idx, state) {
@@ -743,7 +757,7 @@ function tagsHtml(items, cls) {
   ).join("");
 }
 
-async function callModel(modelId, systemPrompt, userMsg, { maxTokens = 4000, temperature = 0.3 } = {}) {
+async function callModel(modelId, systemPrompt, userMsg, { maxTokens = 4000, temperature = 0.3, onProgress } = {}) {
   const key = getKey();
   if (!key) throw new Error("No OpenRouter API key found. Please add one in the sidebar.");
 
@@ -770,6 +784,7 @@ async function callModel(modelId, systemPrompt, userMsg, { maxTokens = 4000, tem
           model: modelId,
           max_tokens: maxTokens,
           temperature,
+          stream: true,
           messages: [
             { role: "system", content: systemPrompt },
             { role: "user", content: userMsg },
@@ -777,16 +792,59 @@ async function callModel(modelId, systemPrompt, userMsg, { maxTokens = 4000, tem
         }),
       });
 
-      const data = await resp.json().catch(() => ({}));
       if (resp.status === 429 && attempt === 0) {
         await sleep(1500);
         continue;
       }
-      if (!resp.ok || data.error) {
-        const msg = data.error?.message || data.message || `HTTP ${resp.status}`;
-        throw new Error(`[${label(modelId)}] ${msg}`);
+
+      const contentType = resp.headers.get("content-type") || "";
+      // Non-streaming path: covers error responses and providers that ignore `stream`.
+      if (!resp.ok || !contentType.includes("text/event-stream") || !resp.body) {
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || data.error) {
+          const msg = data.error?.message || data.message || `HTTP ${resp.status}`;
+          throw new Error(`[${label(modelId)}] ${msg}`);
+        }
+        const content = data.choices?.[0]?.message?.content;
+        if (!content) throw new Error(`[${label(modelId)}] Empty response`);
+        if (onProgress) onProgress(0.97);
+        return content;
       }
-      const content = data.choices?.[0]?.message?.content;
+
+      // Streaming path: parse Server-Sent Events, mapping received tokens to progress.
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let content = "";
+      let tokens = 0;
+      let streamError = null;
+
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        let nl;
+        while ((nl = buffer.indexOf("\n")) !== -1) {
+          let line = buffer.slice(0, nl).trim();
+          buffer = buffer.slice(nl + 1);
+          if (!line || line.startsWith(":")) continue;
+          if (line.startsWith("data:")) line = line.slice(5).trim();
+          if (line === "[DONE]") { buffer = ""; break; }
+          let json;
+          try { json = JSON.parse(line); } catch { continue; }
+          if (json.error) { streamError = json.error.message || "Stream error"; continue; }
+          const delta = json.choices?.[0]?.delta?.content;
+          if (delta) {
+            content += delta;
+            tokens += 1;
+            // Total length is unknown up front, so map the live token count through an
+            // asymptotic curve that eases toward ~97% until the stream completes.
+            if (onProgress) onProgress(Math.min(0.97, 1 - Math.exp(-tokens / 140)));
+          }
+        }
+      }
+
+      if (streamError) throw new Error(`[${label(modelId)}] ${streamError}`);
       if (!content) throw new Error(`[${label(modelId)}] Empty response`);
       return content;
     } catch (err) {
@@ -853,7 +911,7 @@ async function runCouncil() {
     const analyzeSystem = `You are a senior software architect. Analyze the user's coding request and respond ONLY with a valid JSON object (no markdown fences, no extra text):
 {"language":"string","task_type":"string","complexity":"low|medium|high","key_concepts":["string"],"edge_cases":["string"],"requirements":["string"],"suggested_approach":"2-3 sentence strategy"}`;
 
-    const analysisRaw = await callModel(analyzerModel, analyzeSystem, prompt, { maxTokens: 2000, temperature: 0.2 });
+    const analysisRaw = await callModel(analyzerModel, analyzeSystem, prompt, { maxTokens: 2000, temperature: 0.2, onProgress: f => reportStageProgress(0, f) });
     const analysis = parseJSON(analysisRaw, {
       language: "Python",
       task_type: "Function",
@@ -900,7 +958,7 @@ async function runCouncil() {
     const coderPrompt = `Analysis: ${JSON.stringify(analysisForCoders)}\n\nOriginal task: ${prompt}\n\nWrite a complete, working implementation.`;
 
     const settled = await Promise.allSettled(
-      coderModels.map((m, i) => callModel(m, coderSystem(CODER_STYLES[i]), coderPrompt, { maxTokens: 4000, temperature: 0.4 }))
+      coderModels.map((m, i) => callModel(m, coderSystem(CODER_STYLES[i]), coderPrompt, { maxTokens: 4000, temperature: 0.4, onProgress: f => reportStageProgress(i + 1, f) }))
     );
 
     const codes = settled.map((result, i) => {
@@ -973,7 +1031,7 @@ ${codes.map((c, i) => {
 
 Review, debug, and produce the best final solution. Ignore failed solutions.`;
 
-    const finalRaw = await callModel(chairModel, chairSystem, chairPrompt, { maxTokens: 8000, temperature: 0.2 });
+    const finalRaw = await callModel(chairModel, chairSystem, chairPrompt, { maxTokens: 8000, temperature: 0.2, onProgress: f => reportStageProgress(4, f) });
     const final = parseJSON(finalRaw, {
       scores: coderModels.map((m, i) => ({
         model: label(m),
