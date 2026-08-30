@@ -78,16 +78,17 @@ header { padding: 1.25rem 2rem; border-bottom: 1px solid var(--border); display:
 .key-help a { color: var(--accent); text-decoration: none; }
 
 /* MODEL SELECTORS */
-.stage-selector { margin-bottom: 0.75rem; }
+.stage-selector { margin-bottom: 0.4rem; }
 .stage-selector:last-child { margin-bottom: 0; }
-.stage-sel-header { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+.stage-sel-header { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
 .stage-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
 .stage-sel-label { font-size: 0.7rem; font-weight: 600; color: var(--text2); }
-.stage-sel-role { font-size: 0.62rem; color: var(--text3); margin-left: auto; }
+.stage-sel-role { font-size: 0.6rem; color: var(--text3); }
+.stage-sel-header .model-status { margin-left: auto; }
 .model-select {
   width: 100%; background: var(--bg3); border: 1px solid var(--border-hi);
   border-radius: 8px; color: var(--text); font-family: var(--font-ui); font-size: 0.72rem;
-  padding: 0.5rem 1.8rem 0.5rem 0.75rem; outline: none; cursor: pointer; transition: border-color 0.15s;
+  padding: 0.4rem 1.7rem 0.4rem 0.7rem; outline: none; cursor: pointer; transition: border-color 0.15s;
   appearance: none; -webkit-appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23565d73' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 0.6rem center;
@@ -96,13 +97,7 @@ header { padding: 1.25rem 2rem; border-bottom: 1px solid var(--border); display:
 .model-select option { background: #1a1e2a; color: var(--text); }
 .model-select optgroup { color: var(--text3); font-size: 0.65rem; }
 
-/* COUNCIL DISPLAY */
-.model-item { display: flex; align-items: center; gap: 0.65rem; padding: 0.5rem 0.6rem; border-radius: 8px; margin-bottom: 3px; border: 1px solid transparent; transition: 0.15s; }
-.model-item:hover { background: var(--bg3); border-color: var(--border); }
-.model-dot-sm { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-.model-info { flex: 1; min-width: 0; }
-.model-name { font-size: 0.73rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.model-role-sm { font-size: 0.62rem; color: var(--text3); }
+/* PER-STAGE LIVE STATUS */
 .model-status { width: 6px; height: 6px; border-radius: 50%; background: var(--text3); flex-shrink: 0; }
 .model-status.working { background: var(--accent3); animation: pulse 1s infinite; }
 .model-status.done { background: var(--accent2); box-shadow: 0 0 5px var(--accent2); }
@@ -295,11 +290,6 @@ pre { padding: 0.9rem; overflow-x: auto; font-family: var(--font-code); font-siz
       <div id="modelSelectors"></div>
     </div>
 
-    <div class="sidebar-section">
-      <div class="sidebar-label">Active Council</div>
-      <div id="councilDisplay"></div>
-    </div>
-
     <div class="pipeline">
       <div class="sidebar-label">Pipeline</div>
       <div class="pipeline-stages">
@@ -381,11 +371,11 @@ const MODEL_GROUPS = [
 const MODEL_LABELS = Object.fromEntries(MODEL_GROUPS.flatMap(g => g.models));
 
 const STAGES = [
-  { id: "analyzer", sel: "sel-analyzer", label: "Stage 1 — Analyzer", role: "1 model", color: "#f7a04b", icon: "🧠 Analyzer", defaultModel: "anthropic/claude-sonnet-4-5" },
-  { id: "coder1",   sel: "sel-coder1",   label: "Stage 2 — Coder #1",  role: "parallel", color: "#6c63ff", icon: "⚡ Coder #1",  defaultModel: "openai/gpt-4o" },
-  { id: "coder2",   sel: "sel-coder2",   label: "Stage 2 — Coder #2",  role: "parallel", color: "#4de9c2", icon: "⚡ Coder #2",  defaultModel: "google/gemini-2.5-pro-preview-05-06" },
-  { id: "coder3",   sel: "sel-coder3",   label: "Stage 2 — Coder #3",  role: "parallel", color: "#ff5a7a", icon: "⚡ Coder #3",  defaultModel: "deepseek/deepseek-r1" },
-  { id: "chairman", sel: "sel-chairman", label: "Stage 3 — Chairman",  role: "debugger", color: "#c792ea", icon: "🔬 Chairman", defaultModel: "anthropic/claude-opus-4" },
+  { id: "analyzer", sel: "sel-analyzer", label: "Stage 1 — Analyzer", short: "Analyzer", role: "Stage 1", color: "#f7a04b", icon: "🧠 Analyzer", defaultModel: "anthropic/claude-sonnet-4-5" },
+  { id: "coder1",   sel: "sel-coder1",   label: "Stage 2 — Coder #1",  short: "Coder #1", role: "Stage 2", color: "#6c63ff", icon: "⚡ Coder #1",  defaultModel: "openai/gpt-4o" },
+  { id: "coder2",   sel: "sel-coder2",   label: "Stage 2 — Coder #2",  short: "Coder #2", role: "Stage 2", color: "#4de9c2", icon: "⚡ Coder #2",  defaultModel: "google/gemini-2.5-pro-preview-05-06" },
+  { id: "coder3",   sel: "sel-coder3",   label: "Stage 2 — Coder #3",  short: "Coder #3", role: "Stage 2", color: "#ff5a7a", icon: "⚡ Coder #3",  defaultModel: "deepseek/deepseek-r1" },
+  { id: "chairman", sel: "sel-chairman", label: "Stage 3 — Chairman",  short: "Chairman", role: "Stage 3", color: "#c792ea", icon: "🔬 Chairman", defaultModel: "anthropic/claude-opus-4" },
 ];
 
 const CODER_STYLES = [
@@ -449,8 +439,9 @@ function renderModelSelectors() {
       <div class="stage-selector">
         <div class="stage-sel-header">
           <div class="stage-dot" style="background:${s.color}"></div>
-          <span class="stage-sel-label">${escHtml(s.label)}</span>
+          <span class="stage-sel-label">${escHtml(s.short)}</span>
           <span class="stage-sel-role">${escHtml(s.role)}</span>
+          <div class="model-status" id="status-${i}" title="${escHtml(s.label)}"></div>
         </div>
         <select class="model-select" id="${s.sel}" aria-label="${escHtml(s.label)}">
           ${optionHtml(chosen)}
@@ -465,20 +456,6 @@ function getSelectedModels() {
 
 function saveModelPrefs() {
   lsSet(STORAGE_MODELS, JSON.stringify(getSelectedModels()));
-}
-
-function updateCouncilDisplay() {
-  const models = getSelectedModels();
-  document.getElementById("councilDisplay").innerHTML = models.map((m, i) => `
-    <div class="model-item">
-      <div class="model-dot-sm" style="background:${STAGES[i].color}"></div>
-      <div class="model-info">
-        <div class="model-name">${escHtml(label(m))}</div>
-        <div class="model-role-sm">${escHtml(STAGES[i].icon)}</div>
-      </div>
-      <div class="model-status" id="status-${i}"></div>
-    </div>
-  `).join("");
 }
 
 function setStatus(idx, state) {
@@ -1018,7 +995,6 @@ document.getElementById("menuBtn").addEventListener("click", () => {
 document.getElementById("sidebarBackdrop").addEventListener("click", () => setSidebarOpen(false));
 document.getElementById("modelSelectors").addEventListener("change", () => {
   saveModelPrefs();
-  updateCouncilDisplay();
 });
 document.getElementById("prompt").addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
@@ -1034,7 +1010,6 @@ document.addEventListener("keydown", (e) => {
 
 renderModelSelectors();
 loadKey();
-updateCouncilDisplay();
 </script>
 </body>
 </html>
